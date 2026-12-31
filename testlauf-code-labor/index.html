@@ -493,7 +493,7 @@ function removeNode(list,id){for(var i=0;i<list.length;i++){if(list[i].id===id){
 function parentOf(list,id,par){for(var i=0;i<list.length;i++){if(list[i].id===id)return par||null;if(list[i].body){var r=parentOf(list[i].body,id,list[i].id);if(r!==undefined)return r}}return undefined}
 function snapshotProg(){hist.push(JSON.stringify(prog))}
 function openLevel(i){
-  cur=i;prog=[];active=null;hist=[];busy=false;fails=0;hintN=0;
+  cur=i;view='blk';prog=[];active=null;hist=[];busy=false;fails=0;hintN=0;
   $('home').style.display='none';$('lvl').classList.add('on');document.querySelector('main').classList.add('wide');
   var lv=LEVELS[i];$('lTitle').textContent='Level '+(i+1)+' · '+lv.title;
   say('lTxt','lImg',lv.intro,'clip');$('msg').textContent='';
