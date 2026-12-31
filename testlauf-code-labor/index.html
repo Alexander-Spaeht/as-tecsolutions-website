@@ -196,9 +196,14 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
 #pap{overflow:auto}#pap svg{display:block;margin:0 auto;max-width:100%;height:auto}
 .pn .sh{stroke:#222;stroke-width:2.5}.pn text{font:700 13px Inter,system-ui,sans-serif;fill:#1b1b1b;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 .pn.run .sh{fill:#FFE066!important;stroke-width:4}.pn.bad .sh{fill:#ff9d96!important;stroke-width:4}
-.pl{fill:none;stroke:#222;stroke-width:2.4}.plt{font:800 12px Inter,system-ui,sans-serif;fill:#1E4FB0}
+.pl{fill:none;stroke:#222;stroke-width:2.4}.plt{font:800 12px Inter,system-ui,sans-serif;fill:#1E4FB0}.plt.hit{font-size:19px;stroke:#fff;stroke-width:5px;paint-order:stroke}.plt.hit.j{fill:#1a7f43}.plt.hit.n{fill:#D9453D}
 .pleg{margin-top:12px;border-top:3px dashed #d5d9e0;padding-top:10px}.pleg h5{margin:0 0 6px;font-size:15px;color:#555}
 .pli{display:flex;gap:10px;align-items:center;margin:0 0 8px}#pap .pli svg{flex:none;margin:0;width:72px;height:42px}.pli p{margin:0;font-size:14.5px;line-height:1.3}.pli b{font-size:15px}.pli .e{color:#1E4FB0;font-weight:800}
+.code{background:#1E2230;border-radius:12px;padding:10px 4px;font:600 14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#E6EAF5;overflow:auto}
+.cl{display:flex;padding:0 8px;border-radius:6px}.cl .no{flex:none;width:28px;color:#6B7390;text-align:right;margin-right:10px;user-select:none}.cl .cd{white-space:pre}
+.cl.run{background:#FFE066;color:#1b1b1b}.cl.run .no{color:#7a6a1a}.cl.run .kw,.cl.run .fn,.cl.run .cmt{color:#1b1b1b}.cl.bad{background:#ff9d96;color:#1b1b1b}
+.code .kw{color:#FFB366}.code .fn{color:#7CC4FF}.code .cmt{color:#8FA0C8;font-weight:500}
+code.ex{background:#1E2230;color:#E6EAF5;border-radius:6px;padding:1px 6px;font:700 13px ui-monospace,Menlo,Consolas,monospace}
 </style>
 </head>
 <body>
@@ -245,9 +250,9 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
     <p class="msg" id="msg" aria-live="polite"></p>
    </div>
    <div class="rc">
-    <div class="prog"><div class="vt" role="tablist"><button id="vBlk" class="on" role="tab" aria-selected="true">🧩 Bausteine</button><button id="vPap" role="tab" aria-selected="false">🗺️ Ablaufplan</button></div><h4>Dein Programm <span id="cnt"></span></h4><button class="btn" id="out" style="display:none;margin:0 0 8px;padding:6px 12px">✔ Block abschließen – im Programm weiter</button><div class="root act" id="root"></div><div id="pap" hidden></div></div>
+    <div class="prog"><div class="vt" role="tablist"><button id="vBlk" class="on" role="tab" aria-selected="true">🧩 Bausteine</button><button id="vPap" role="tab" aria-selected="false">🗺️ Ablaufplan</button><button id="vCode" role="tab" aria-selected="false">⌨️ Arduino-Code</button></div><h4>Dein Programm <span id="cnt"></span></h4><button class="btn" id="out" style="display:none;margin:0 0 8px;padding:6px 12px">✔ Block abschließen – im Programm weiter</button><div class="root act" id="root"></div><div id="pap" hidden></div></div>
     <div class="pal" id="pal" role="group" aria-label="Bausteine"></div>
-    <div class="ctl"><button class="btn g" id="go">▶ Start</button><button class="btn" id="undo">↶ Zurück</button><button class="btn" id="clr">🗑 Leeren</button></div>
+    <div class="ctl"><button class="btn g" id="go">▶ Start</button><button class="btn" id="undo">↶ Zurück</button><button class="btn" id="clr">🗑 Leeren</button><button class="btn" id="spd" aria-label="Geschwindigkeit">🐢 Langsam</button></div>
    </div>
   </div>
  </div>
@@ -384,14 +389,14 @@ function run(lv,prog){
         if(cell(s.x,s.y)==='L'){if(s.carry>=s.total){s.lamp=true;snap(n.id);res.ok=true;return false}else{snap(n.id);res.why='need';return false}}
         snap(n.id);res.why='nolamp';return false;
       }else if(n.t==='rep'){
-        snap(n.id);
-        for(var k=0;k<n.n;k++){if(!exec(n.body))return false}
+        for(var k=0;k<n.n;k++){snap(n.id,{chk:1,yes:1,k:k});if(!exec(n.body))return false}
+        snap(n.id,{chk:1,yes:0,k:n.n});
       }else if(n.t==='whl'){
-        var guard=0;snap(n.id);
-        while(cond(n.c)){if(++guard>60){res.why='loop';return false}if(!exec(n.body))return false;snap(n.id)}
+        var guard=0;
+        for(;;){var cw=cond(n.c);snap(n.id,{chk:1,yes:cw?1:0});if(!cw)break;if(++guard>60){res.why='loop';return false}if(!exec(n.body))return false}
       }else if(n.t==='iff'){
-        snap(n.id);
-        if(cond(n.c)){if(!exec(n.body))return false}
+        var ci=cond(n.c);snap(n.id,{chk:1,yes:ci?1:0});
+        if(ci){if(!exec(n.body))return false}
       }
     }
     return true;
@@ -621,7 +626,11 @@ function add(k){
   renderProg();
   var pr=document.querySelector('.prog');pr.scrollTop=pr.scrollHeight;
 }
-var papOn=false;try{papOn=localStorage.getItem('tl-code-pap')==='1'}catch(e){}
+var slow=true;try{slow=localStorage.getItem('tl-code-slow')!=='0'}catch(e){}
+function spdTxt(){$('spd').textContent=slow?'🐢 Langsam':'🐇 Schnell'}
+$('spd').onclick=function(){if(busy)return;slow=!slow;try{localStorage.setItem('tl-code-slow',slow?'1':'0')}catch(e){}spdTxt();SFX.ui()};spdTxt();
+function clearPap(){document.querySelectorAll('#pap .run,#pap .hit,#pap .bad').forEach(function(e){e.classList.remove('run');e.classList.remove('hit')})}
+var view='blk';try{var vv=localStorage.getItem('tl-code-view');if(vv==='pap'||vv==='code')view=vv}catch(e){}
 var PL={fwd:'vorwärts gehen',left:'links drehen',right:'rechts drehen',pick:'Batterie nehmen',press:'Lampe einschalten'};
 var PF={fwd:'#CFE0FF',left:'#CFE0FF',right:'#CFE0FF',pick:'#CDEFD6',press:'#CDEFD6'};
 function dq(n){return n.t==='rep'?['Zähler < '+n.n+' ?']:n.c==='frei'?['Weg frei ?']:['Batterie hier ?']}
@@ -630,7 +639,7 @@ function papSVG(){
   var o=[];var G=26;
   function ar(x,y1,y2){o.push('<path class="pl" d="M'+x+' '+y1+'L'+x+' '+y2+'" marker-end="url(#pa)"/>')}
   function leaf(txt,x,y,w,fill,id,extra){o.push('<g class="pn"'+(id?' id="p'+id+'"':'')+'><rect class="sh" x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="38" rx="3" fill="'+fill+'"'+(extra||'')+'/><text x="'+x+'" y="'+(y+19)+'">'+txt+'</text></g>')}
-  function term(txt,x,y){o.push('<g class="pn"><rect class="sh" x="'+(x-60)+'" y="'+y+'" width="120" height="36" rx="18" fill="#E7E9EE"/><text x="'+x+'" y="'+(y+18)+'">'+txt+'</text></g>')}
+  function term(txt,x,y,id){o.push('<g class="pn" id="'+id+'"><rect class="sh" x="'+(x-60)+'" y="'+y+'" width="120" height="36" rx="18" fill="#E7E9EE"/><text x="'+x+'" y="'+(y+18)+'">'+txt+'</text></g>')}
   function list(L,x,y){
     if(!L.length){o.push('<g class="pn"><rect class="sh" x="'+(x-80)+'" y="'+y+'" width="160" height="34" rx="3" fill="#fff" stroke-dasharray="6 5"/><text x="'+x+'" y="'+(y+17)+'" style="font-weight:600;fill:#888">(noch leer)</text></g>');return y+34}
     var cur=y;
@@ -640,7 +649,7 @@ function papSVG(){
       var b=n.body.length?pext(n.body):{l:80,r:80},bl=Math.max(100,b.l),br=Math.max(100,b.r),loop=n.t!=='iff';
       var fill=loop?'#FFD9A8':'#E3D3FF',t=dq(n);
       o.push('<g class="pn" id="p'+n.id+'"><polygon class="sh" fill="'+fill+'" points="'+x+','+cur+' '+(x+100)+','+(cur+38)+' '+x+','+(cur+76)+' '+(x-100)+','+(cur+38)+'"/><text x="'+x+'" y="'+(cur+38)+'">'+t[0]+'</text></g>');
-      o.push('<text class="plt" x="'+(x+8)+'" y="'+(cur+76+16)+'">Ja</text><text class="plt" x="'+(x+104)+'" y="'+(cur+30)+'">Nein</text>');
+      o.push('<text class="plt" id="pJ'+n.id+'" x="'+(x+8)+'" y="'+(cur+76+16)+'">Ja</text><text class="plt" id="pN'+n.id+'" x="'+(x+104)+'" y="'+(cur+30)+'">Nein</text>');
       ar(x,cur+76,cur+76+G);
       var yb=list(n.body,x,cur+76+G),rx=x+br+24,ey=loop?yb+22+34:yb+30;
       if(loop){var lx=x-bl-24;o.push('<path class="pl" d="M'+x+' '+yb+'L'+x+' '+(yb+22)+'L'+lx+' '+(yb+22)+'L'+lx+' '+(cur+38)+'L'+(x-100)+' '+(cur+38)+'" marker-end="url(#pa)"/>')}
@@ -651,8 +660,8 @@ function papSVG(){
     return cur;
   }
   var e=pext(prog),cx=e.l+16,W=e.l+e.r+32;
-  term('Start',cx,6);ar(cx,42,42+G);
-  var yb=list(prog,cx,42+G);ar(cx,yb,yb+G);term('Ende',cx,yb+G);
+  term('Start',cx,6,'pStart');ar(cx,42,42+G);
+  var yb=list(prog,cx,42+G);ar(cx,yb,yb+G);term('Ende',cx,yb+G,'pEnd');
   var H=yb+G+36+8;
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="Ablaufplan deines Programms"><defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>'+o.join('')+'</svg>';
 }
@@ -669,15 +678,39 @@ function legend(){
   var it=[['term','Start / Ende','terminator','Hier fängt das Programm an und hier hört es auf.'],['proc','Befehl','process','Ein Schritt, den Mr. Tec macht, zum Beispiel „vorwärts gehen“.'],['dec','Verzweigung','decision','Eine Frage mit Ja oder Nein. Je nach Antwort geht es auf einem anderen Weg weiter.'],['flow','Pfeil','flow line','Zeigt, was als Nächstes kommt. Man liest von oben nach unten.'],['back','Pfeil zurück','loop','Geht der Pfeil nach oben zurück, wird wiederholt. So sieht man eine Schleife.']];
   return '<div class="pleg"><h5>📖 Das bedeuten die Zeichen <span style="font-weight:600">(Programmablaufplan, englisch: flowchart)</span></h5>'+it.map(function(i){return '<div class="pli">'+legSVG(i[0])+'<p><b>'+i[1]+'</b> <span class="e">= '+i[2]+'</span><br>'+i[3]+'</p></div>'}).join('')+'</div>';
 }
-function setView(on){papOn=on;try{localStorage.setItem('tl-code-pap',on?'1':'0')}catch(e){}renderProg()}
-$('vBlk').onclick=function(){SFX.ui();setView(false)};$('vPap').onclick=function(){SFX.ui();setView(true)};
+var CF={fwd:'vorwaerts();',left:'linksDrehen();',right:'rechtsDrehen();',pick:'batterieNehmen();',press:'lampeEinschalten();'};
+var CC={fwd:'ein Feld gehen',left:'nach links drehen',right:'nach rechts drehen',pick:'Batterie aufheben',press:'Lampe anschalten'};
+function codeHTML(){
+  var L=[],I=0;
+  function ln(t,id,cm,ind){L.push('<div class="cl"'+(id?' id="c'+id+'"':'')+'><span class="no">'+(L.length+1)+'</span><span class="cd">'+'&nbsp;&nbsp;'.repeat(ind)+t+(cm?' <span class="cmt">// '+cm+'</span>':'')+'</span></div>')}
+  function kw(x){return '<span class="kw">'+x+'</span>'}
+  function body(list,ind){list.forEach(function(n){
+    if(!BLOCKS[n.t].cont){ln(CF[n.t].replace(/^(\w+)/,'<span class="fn">$1</span>'),n.id,CC[n.t],ind);return}
+    var hd;
+    if(n.t==='rep'){I++;var v=I>1?'j':'i';hd=kw('for')+' ('+kw('int')+' '+v+' = 0; '+v+' &lt; '+n.n+'; '+v+'++) {';ln(hd,n.id,n.n+' Mal wiederholen',ind)}
+    else if(n.t==='whl')ln(kw('while')+' ('+(n.c==='frei'?'<span class="fn">wegFrei</span>()':'<span class="fn">batterieHier</span>()')+') {',n.id,'solange '+(n.c==='frei'?'der Weg frei ist':'hier eine Batterie liegt'),ind);
+    else ln(kw('if')+' ('+(n.c==='frei'?'<span class="fn">wegFrei</span>()':'<span class="fn">batterieHier</span>()')+') {',n.id,'wenn '+(n.c==='frei'?'der Weg frei ist':'hier eine Batterie liegt'),ind);
+    body(n.body,ind+1);if(n.t==='rep')I--;ln('}',null,'',ind);
+  })}
+  ln(kw('void')+' <span class="fn">setup</span>() {',null,'läuft einmal',0);
+  if(prog.length)body(prog,1);else ln('<span class="cmt">// hier kommt dein Programm hin</span>',null,'',1);
+  ln('}',null,'',0);ln('',null,'',0);
+  ln(kw('void')+' <span class="fn">loop</span>() {',null,'läuft immer wieder',0);ln('<span class="cmt">// leer, wir brauchen es nur einmal</span>',null,'',1);ln('}',null,'',0);
+  return '<div class="code" role="region" aria-label="Arduino-Code deines Programms">'+L.join('')+'</div>';
+}
+function codeLegend(){
+  var it=[['void setup() { }','setup = einrichten','Alles zwischen { und } läuft genau einmal, wenn der Arduino startet.'],['void loop() { }','loop = Schleife','Das läuft danach immer wieder von vorn. Bei uns bleibt es leer.'],['vorwaerts();','function call = Funktion aufrufen','Ein Befehl. Das Semikolon ; am Ende ist wie der Punkt am Satzende.'],['for (int i = 0; i &lt; 3; i++)','for-loop = Zähl-Schleife','Zählt i von 0 bis 2, also 3 Durchgänge. Das ist unser „Wiederhole 3×“.'],['while (wegFrei())','while = solange','Wiederholt, solange die Klammer wahr (true) ist.'],['if (batterieHier())','if = wenn','Macht den Block nur, wenn die Klammer wahr ist.'],['{ }','curly braces = geschweifte Klammern','Sie halten Befehle zusammen, so wie der Rahmen bei den Bausteinen.'],['// Text','comment = Kommentar','Eine Notiz für Menschen. Der Computer überspringt sie.']];
+  return '<div class="pleg"><h5>📖 So liest man den Code</h5><div class="pli" style="display:block"><p><b>Welche Sprache?</b> Arduino-Programme schreibt man in <b>C++</b> (gesprochen „C plus plus“). Die Arduino-Version ist etwas vereinfacht, und so ein Programm heißt <b>Sketch</b> (Skizze).</p></div>'+it.map(function(i){return '<div class="pli" style="display:block"><p><code class="ex">'+i[0]+'</code> <span class="e">= '+i[1]+'</span><br>'+i[2]+'</p></div>'}).join('')+'<div class="pli" style="display:block"><p style="color:#555">Hinweis: Die Befehle wie <code class="ex">vorwaerts()</code> hat Mr. Tec schon eingebaut. Bei einem echten Roboter würde man sie selbst schreiben, später lernst du das.</p></div></div>';
+}
+function setView(v){view=v;try{localStorage.setItem('tl-code-view',v)}catch(e){}renderProg()}
+$('vBlk').onclick=function(){SFX.ui();setView('blk')};$('vPap').onclick=function(){SFX.ui();setView('pap')};$('vCode').onclick=function(){SFX.ui();setView('code')};
 function renderProg(){
   var an=active&&find(prog,active);
   $('out').style.display=an?'':'none';
   if(an)$('out').textContent='✔ '+({rep:'Wiederhole',whl:'Solange',iff:'Wenn'}[an.t])+'-Block abschließen – im Programm weiter';
-  $('vBlk').classList.toggle('on',!papOn);$('vPap').classList.toggle('on',papOn);$('vBlk').setAttribute('aria-selected',String(!papOn));$('vPap').setAttribute('aria-selected',String(papOn));
-  $('pap').hidden=!papOn;$('root').style.display=papOn?'none':'';
-  if(papOn){$('out').style.display='none';$('pap').innerHTML=papSVG()+legend();$('cnt').textContent=prog.length?'('+size(prog)+' Bausteine)':'';return}
+  [['vBlk','blk'],['vPap','pap'],['vCode','code']].forEach(function(p){$(p[0]).classList.toggle('on',view===p[1]);$(p[0]).setAttribute('aria-selected',String(view===p[1]))});
+  $('pap').hidden=view==='blk';$('root').style.display=view==='blk'?'none':'none';$('root').style.display=view==='blk'?'':'none';
+  if(view!=='blk'){$('out').style.display='none';$('pap').innerHTML=view==='pap'?papSVG()+legend():codeHTML()+codeLegend();$('cnt').textContent=prog.length?'('+size(prog)+' Bausteine)':'';return}
   var root=$('root');root.innerHTML='';root.className='root'+(active?'':' act');
   root.onclick=function(e){if(e.target===root){active=null;renderProg()}};
   if(!prog.length){root.innerHTML='<div class="empty">Tippe unten auf Bausteine, um dein Programm zu legen.</div>'}
@@ -729,24 +762,40 @@ var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('go').onclick=async function(){
   if(busy)return;if(!prog.length){$('msg').textContent='Lege erst ein paar Bausteine.';return}
-  ac();resetStage();busy=true;var my=++runId;$('go').disabled=true;
-  var lv=LEVELS[cur],r=run(lv,prog),last=null,prevCarry=0;
-  say('lTxt','lImg','Los geht’s!','look');
+  ac();active=null;if(view==='blk')setView('pap');else renderProg();
+  resetStage();clearPap();busy=true;var my=++runId;$('go').disabled=true;
+  var lv=LEVELS[cur],r=run(lv,prog),last=null,prevCarry=0,F=reduced?0.4:(slow?1:0.45);
+  function pe(id,on){var cq=$('c'+id);if(cq)cq.classList[on?'add':'remove']('run');var q=$('p'+id);if(q)q.classList[on?'add':'remove']('run');var w=$('e'+id);if(w)w.classList[on?'add':'remove']('run')}
+  var pp=$('pap').closest('.prog');
+  function focusP(id){var q=$('p'+id)||$('c'+id);if(!q||!pp)return;var a=q.getBoundingClientRect(),b=pp.getBoundingClientRect();if(a.top<b.top+20||a.bottom>b.bottom-20)pp.scrollTop+=a.top-b.top-b.height/3}
+  pe('Start',true);say('lTxt','lImg','Start! Hier beginnt mein Programm.','look');await sleep(900*F);if(my!==runId)return;pe('Start',false);
   for(var i=0;i<r.trace.length;i++){
     if(my!==runId)return;
     var t=r.trace[i];
-    if(last){var o=$('e'+last);if(o)o.classList.remove('run');var o3=$('p'+last);if(o3)o3.classList.remove('run')}
-    var e=$('e'+t.id);if(e)e.classList.add('run');var e3=$('p'+t.id);if(e3)e3.classList.add('run');last=t.id;
-    place(t);
+    if(last){pe(last,false);clearHit()}
+    pe(t.id,true);focusP(t.id);last=t.id;
     var nd=find(prog,t.id),k=nd&&nd.t;
+    if(t.chk){
+      var q={rep:'Zähler: '+t.k+' von '+nd.n+'.',whl:'',iff:''}[k]||'';
+      var fr=nd.t==='rep'?'':(nd.c==='frei'?'Ist der Weg frei? ':'Liegt hier eine Batterie? ');
+      say('lTxt','lImg','Verzweigung: '+q+fr+(t.yes?'Ja!':'Nein!'),'think');
+      var lb=$((t.yes?'pJ':'pN')+t.id);if(lb){lb.classList.add('hit');lb.classList.add(t.yes?'j':'n')}
+      SFX.tick();await sleep(1300*F);
+      if(lb){lb.classList.remove('hit')}
+      continue;
+    }
+    say('lTxt','lImg','Befehl: '+PL[k],'look');
+    place(t);
     if(t.bump){SFX.bump();$('tok').classList.add('bump');await sleep(300);$('tok').classList.remove('bump')}
     else if(k==='fwd')SFX.step();else if(k==='left'||k==='right')SFX.turn();
     else if(k==='pick'){if(t.got)SFX.pick();else SFX.nothing()}
     else if(k==='press'&&t.lamp)SFX.lamp();
     else SFX.tick();
-    await sleep(reduced?150:340);
+    await sleep(1000*F);
   }
-  if(last){var o2=$('e'+last);if(o2)o2.classList.remove('run');var o4=$('p'+last);if(o4)o4.classList.remove('run')}
+  function clearHit(){document.querySelectorAll('#pap .hit').forEach(function(e){e.classList.remove('hit')})}
+  if(last)pe(last,false);
+  if(my===runId&&(r.ok||r.why==='end')){pe('End',false);var en=$('pEnd');if(en)en.classList.add('run');focusP('End');say('lTxt','lImg',r.ok?'Ende! Mein Programm ist fertig.':'Ende! Mein Programm ist fertig.','look');await sleep(900*F);if(en)en.classList.remove('run')}
   busy=false;$('go').disabled=false;
   if(r.ok){
     say('lTxt','lImg','Die Lampe leuchtet! Das hast du programmiert!','feiert');
@@ -755,7 +804,7 @@ $('go').onclick=async function(){
     fails++;SFX.fail();
     var why={wall:'Aua, da ist eine Wand! Schau dir den roten Baustein an.',need:'Die Lampe braucht noch mehr Batterien. Hast du alle eingesammelt?',nolamp:'Hier ist keine Lampe. Ich muss erst zur Lampe gehen.',loop:'Das dauert zu lange – mein Programm hört nie auf. Schau dir die Schleife an.',end:'Mein Programm ist zu Ende, aber die Lampe ist noch aus. Was fehlt noch?'}[r.why];
     var lt=r.trace.length?r.trace[r.trace.length-1].id:null,eb=lt&&$('e'+lt);
-    if(eb&&(r.why==='wall'||r.why==='need'||r.why==='nolamp')){eb.classList.add('bad');var pb=$('p'+lt);if(pb)pb.classList.add('bad')}
+    if(eb&&(r.why==='wall'||r.why==='need'||r.why==='nolamp')){eb.classList.add('bad');var pb=$('p'+lt);if(pb)pb.classList.add('bad');var cb=$('c'+lt);if(cb)cb.classList.add('bad')}
     say('lTxt','lImg',why,'think');
     $('msg').textContent=fails>=2?'Tipp: Tippe auf „💡 Tipp“, dann helfe ich dir weiter.':'Du kannst Bausteine mit Antippen entfernen, oder mit „Zurück“ den letzten Schritt rückgängig machen.';
     if(fails>=2)$('hint').classList.add('pulse');
