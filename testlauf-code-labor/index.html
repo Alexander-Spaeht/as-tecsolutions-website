@@ -421,7 +421,7 @@ function sh(n){var s='';for(var i=0;i<3;i++)s+=i<n?'★':'<span class="off">★<
 function total(){var t=0;for(var k in S.stars)t+=S.stars[k];return t}
 var POSES={winkt:'Mr. Tec grüßt',look:'Neugierig',think:'Nachdenklich',idea:'Geistesblitz',clip:'Der Erklärer',feiert:'Jubel!'};
 var COST={winkt:0,look:5,think:8,idea:10,clip:12,feiert:15};
-function say(el,img,t,p){$(el).textContent=t;$(img).src='assets/tec-'+p+'.webp'}
+function say(el,img,t,p){$(el).textContent=t;var im=$(img);im.src='assets/tec-'+p+'.webp';im.style.transform=p==='look'?'scaleX(-1)':''}
 /* ---------- Ton (Synthesizer, keine Dateien) ---------- */
 var AC=null,muted=store.get('tl-code-mute')==='1';
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
