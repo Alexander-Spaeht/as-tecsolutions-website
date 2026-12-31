@@ -1,0 +1,38 @@
+MR. TEC CODE-LABOR – TESTBEREICH FÜR as-tecsolutions.de
+======================================================
+
+WAS IST DRIN
+  testlauf-code-labor/   der komplette Ordner mit dem Spiel (index.html, Bilder, Web-App-Dateien)
+
+HOCHLADEN (GitHub, im Browser)
+  1. Öffne das Repository deiner Website auf github.com.
+  2. "Add file" > "Upload files". Ziehe den ganzen Ordner "testlauf-code-labor" in das Fenster.
+  3. Unten "Commit changes" klicken.
+  4. Nach etwa 1-2 Minuten ist das Spiel erreichbar unter:
+       https://www.as-tecsolutions.de/testlauf-code-labor/
+  (Liegt deine Website in einem Unterordner des Repositorys, z. B. /docs, lade den Ordner dort hinein.)
+
+PASSWORT
+  Startpasswort:  Tec-Labor-2026
+  Es wird beim ersten Öffnen abgefragt und bleibt bis zum Schließen des Browsers gespeichert.
+
+PASSWORT ÄNDERN
+  1. Öffne die Seite, drücke in Chrome F12 > "Konsole" und gib ein (ersetze NEUESPASSWORT):
+       crypto.subtle.digest('SHA-256',new TextEncoder().encode('NEUESPASSWORT')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))
+  2. Den langen Code, der erscheint, in index.html ersetzen: suche  var H="  und tausche den Code zwischen den Anführungszeichen.
+  (Oder sag mir das neue Passwort, dann mache ich es.)
+
+WICHTIG ZUR SICHERHEIT
+  GitHub Pages kann keinen echten Passwortschutz. Die Sperre hält neugierige Besucher und Suchmaschinen fern
+  (die Seite hat "noindex"), ist aber kein Tresor: Wer sich mit Technik auskennt, kann den Quelltext lesen.
+  Für ein harmloses Kinderspiel im Testlauf reicht das. Verlinke den Ordner nirgends auf deiner Website
+  und trage ihn nicht in eine Sitemap ein.
+
+AUFS iPAD
+  1. Auf dem iPad in Safari die Adresse oben öffnen und das Passwort eingeben.
+  2. Teilen-Symbol > "Zum Home-Bildschirm". Danach startet das Spiel wie eine App im Vollbild.
+  Nach dem ersten Start funktioniert es auch ohne Internet.
+
+UPDATES
+  Wenn es eine neue Version gibt: Dateien im Ordner auf GitHub ersetzen. Die App aktualisiert sich beim nächsten
+  Öffnen mit Internet.
