@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<title>Mr. Tec Code-Labor | AS-TecSolutions TechnikLab</title>
+<title>Mr. Tec’s Code-Labor | AS-TecSolutions TechnikLab</title>
 <style>
 :root{--y:#F2A900;--d:#2B2D31;--bg:#F3F4F6;--g:#2E9E5B;--b:#2F6FDE;--r:#D9453D;--p:#8E5BD9;--o:#E8742A}
 *{box-sizing:border-box}
@@ -151,13 +151,49 @@ main{max-width:640px;margin:0 auto;padding:14px}
  .rc .prog{max-height:calc(100vh - 330px)}
  .lc .hello img{width:70px;height:98px}
 }
+/* ---- v3 ---- */
+html{background:#F3F4F6}
+body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
+.tg{border:3px solid var(--d);background:#fff;border-radius:12px;padding:6px 12px;font-weight:900;min-width:48px}
+.helprow{display:flex;gap:8px;margin:2px 0 8px;flex-wrap:wrap}
+.helprow button{border:3px solid var(--d);background:#fff;border-radius:12px;padding:6px 12px;font-weight:800}
+.helprow button.pulse{animation:pl 1.2s infinite;background:#FFF3CC}
+@keyframes pl{50%{box-shadow:0 0 0 6px rgba(242,169,0,.5)}}
+.blk.bad{background:var(--r)!important;box-shadow:0 0 0 4px #ffb3ae}
+.cont.bad>.hd{background:var(--r)!important}
+.stage{position:relative;background:linear-gradient(#DDEBFA,#fff 70%);overflow:hidden}
+.conf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards;pointer-events:none;z-index:6}
+@keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:.2}}
+.bb{transition:opacity .35s,transform .45s}
+.bb.gone{opacity:0;transform:rotateX(-56deg) translateY(-34px)}
+.legL,.legR,.armL,.armR{position:absolute;inset:0;transform-style:preserve-3d}
+.hop .legL{animation:swA .3s}.hop .legR{animation:swB .3s}
+.hop .armL{animation:swB .3s}.hop .armR{animation:swA .3s}
+@keyframes swA{0%,100%{transform:rotateX(0)}30%{transform:rotateX(-38deg)}70%{transform:rotateX(30deg)}}
+@keyframes swB{0%,100%{transform:rotateX(0)}30%{transform:rotateX(38deg)}70%{transform:rotateX(-30deg)}}
+.cheer .armL,.cheer .armR{animation:up .45s infinite alternate}
+@keyframes up{from{transform:rotateX(-140deg)}to{transform:rotateX(-172deg)}}
+.cheer .legL,.cheer .legR{animation:none}
+.lesson .box{max-width:560px;text-align:left;max-height:92vh;overflow:auto}
+.lesson h2{margin:0 0 6px}
+.lesson .lrow{display:flex;gap:10px;align-items:flex-end;margin-bottom:8px}
+.lesson .lrow img{width:70px;height:98px;object-fit:contain;object-position:bottom;flex:none}
+.lesson .lrow .bubble{align-self:flex-start}
+.lex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+@media (max-width:520px){.lex{grid-template-columns:1fr}}
+.lex .stack .blk,.lex .cont>.hd{font-size:15px}
+.lex .stack .blk{cursor:default}
+.mini{position:relative;margin:0 auto;background:#EEF1F5;border:3px solid var(--d);border-radius:12px}
+.mini .cell{border-radius:4px}
+.lbtns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
+.hintbox{font-size:14px;color:#555;margin:4px 0 0}
 </style>
 </head>
 <body>
 <div id="gate" style="position:fixed;inset:0;z-index:999;background:#2B2D31;color:#fff;display:none;place-items:center;padding:20px;font-family:system-ui,sans-serif">
  <form id="gf" style="max-width:340px;width:100%;text-align:center">
   <img src="assets/tec-winkt.webp" alt="" style="height:150px;object-fit:contain">
-  <h1 style="font-size:22px;margin:8px 0">Testbereich · Code-Labor</h1>
+  <h1 style="font-size:22px;margin:8px 0">Testbereich · Mr. Tec’s Code-Labor</h1>
   <p style="margin:0 0 12px;color:#ccc">Dieser Bereich ist nicht öffentlich. Bitte Passwort eingeben.</p>
   <label for="gp" style="position:absolute;left:-9999px">Passwort</label>
   <input id="gp" type="password" autocomplete="current-password" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:3px solid #F2A900;margin-bottom:10px">
@@ -178,7 +214,7 @@ main{max-width:640px;margin:0 auto;padding:14px}
 })();
 </script>
 
-<div class="bar"><strong>AS-TecSolutions · Code-Labor</strong><span class="chip" id="chipF">⚡ 0</span><span class="chip" id="chipS">⭐ 0</span></div>
+<div class="bar"><strong>Mr. Tec’s Code-Labor</strong><span class="chip" id="chipF">⚡ 0</span><span class="chip" id="chipS">⭐ 0</span></div>
 <main>
  <div id="home">
   <div class="hello"><img id="hImg" src="assets/tec-winkt.webp" alt="Mr. Tec"><div class="bubble" id="hTxt"></div></div>
@@ -187,10 +223,11 @@ main{max-width:640px;margin:0 auto;padding:14px}
   <section id="t-album" hidden><p style="margin-top:0">Sammle Mr.-Tec-Sticker. Jeder kostet ein paar Funken ⚡.</p><div class="album" id="album"></div></section>
  </div>
  <div id="lvl">
-  <div class="lhead"><button class="btn" id="back">← Karte</button><h2 id="lTitle"></h2><button class="tg" id="tg" aria-label="Ansicht wechseln">3D</button></div>
+  <div class="lhead"><button class="btn" id="back">← Karte</button><h2 id="lTitle"></h2><button class="tg" id="snd" aria-label="Ton an oder aus">🔊</button><button class="tg" id="tg" aria-label="Ansicht wechseln">3D</button></div>
   <div class="cols">
    <div class="lc">
     <div class="hello"><img id="lImg" src="assets/tec-clip.webp" alt="Mr. Tec"><div class="bubble" id="lTxt"></div></div>
+    <div class="helprow"><button id="hint">💡 Tipp</button><button id="lessonBtn">📘 Erklärung</button></div>
     <div class="simbox"><div class="stage"><div class="grid" id="grid"></div></div><p class="carry" id="carry" aria-live="polite"></p></div>
     <p class="msg" id="msg" aria-live="polite"></p>
    </div>
@@ -208,6 +245,12 @@ main{max-width:640px;margin:0 auto;padding:14px}
  <div class="big" id="mStars"></div><p class="reward" id="mReward"></p><p id="mTip" style="margin:0 0 14px"></p>
  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="mMap">Zur Karte</button><button class="btn g" id="mNext">Nächstes Level</button></div>
 </div></div>
+<div class="modal lesson" id="lesson" role="dialog" aria-modal="true" aria-labelledby="leT"><div class="box">
+ <h2 id="leT"></h2>
+ <div class="lrow"><img id="leImg" src="assets/tec-clip.webp" alt=""><div class="bubble" id="leTxt"></div></div>
+ <div class="lex"><div><h4 style="margin:0 0 6px;color:#555">So sieht das Programm aus</h4><div id="leProg"></div></div><div><h4 style="margin:0 0 6px;color:#555">So läuft es ab</h4><div id="leMini"></div></div></div>
+ <div class="lbtns"><button class="btn" id="lePlay">▶ Beispiel zeigen</button><button class="btn g" id="leOk">Verstanden!</button></div>
+</div></div>
 <script>
 (function(){
 'use strict';
@@ -220,49 +263,75 @@ var BLOCKS={
 var CONDS={frei:'der Weg frei ist',batt:'hier eine Batterie liegt'};
 var CKEYS=['frei','batt'];
 var B1=['fwd','left','right','pick','press'],B2=B1.concat('rep'),B3=B2.concat('whl'),B4=B3.concat('iff');
-/* Level: map (# Wand, . Boden, S Start, B Batterie, L Lampe), dir 0=N 1=O 2=S 3=W */
-function L(title,intro,map,dir,pal,sol){return {title:title,intro:intro,map:map,dir:dir,pal:pal,sol:sol}}
 var F={t:'fwd'},R={t:'right'},Lf={t:'left'},P={t:'pick'},Pr={t:'press'};
+function rep(n,b){return {t:'rep',n:n,body:b}}
+function whl(b){return {t:'whl',c:'frei',body:b}}
+function iff(b){return {t:'iff',c:'batt',body:b}}
+/* Level: map (# Wand, . Boden, S Start, B Batterie, L Lampe), dir 0=N 1=O 2=S 3=W */
+function L(id,w,title,intro,map,dir,pal,sol,hints,lesson){return {id:id,w:w,title:title,intro:intro,map:map,dir:dir,pal:pal,sol:sol,hints:hints,lesson:lesson||null}}
 var LEVELS=[
- L('Zur Lampe','Hallo! Ich bin ein Roboter und mache genau, was du mir sagst. Bring mich zur Lampe und schalte sie ein.',
-  ['######','#S..L#','######'],1,B1,[F,F,F,Pr]),
- L('Batterie holen','Die Lampe braucht eine Batterie. Nimm sie unterwegs mit!',
-  ['#######','#S.B.L#','#######'],1,B1,[F,F,P,F,F,Pr]),
- L('Um die Ecke','Ich muss mich drehen, um um die Ecke zu kommen.',
-  ['######','#S..##','###.##','###BL#','######'],1,B1,[F,F,R,F,F,P,Lf,F,Pr]),
- L('Zwei Batterien','Diesmal brauchen wir beide Batterien. Das ist ein langes Programm, oder?',
-  ['#######','#S.B..#','#####.#','#L.B..#','#######'],1,B1,[F,F,P,F,F,R,F,F,R,F,F,P,F,F,Pr]),
- L('Wiederholen','Schau mal, ein langer Weg! Mit dem Baustein „Wiederhole“ musst du nicht jeden Schritt einzeln legen.',
-  ['############','#S.......L#','############'].map(function(r){return r.slice(0,11)}),1,B2,
-  [{t:'rep',n:8,body:[F]},Pr]),
- L('Dreimal dasselbe','Ich sehe das Muster: gehen, gehen, nehmen. Das kann man wiederholen!',
-  ['###########','#S.B.B.B.L#','###########'],1,B2,
-  [{t:'rep',n:3,body:[F,F,P]},F,F,Pr]),
- L('Treppe','Eine Treppe! Hoch, rechts, hoch, rechts … das ist ein Muster.',
-  ['######','###.L#','##..##','#S.###','######'],1,B2,
-  [{t:'rep',n:2,body:[F,Lf,F,R]},F,Pr]),
- L('Rundherum','Die Batterien liegen in drei Ecken. Zähle die Ecken und wiederhole!',
-  ['#####','#S.B#','#L#.#','#B.B#','#####'],1,B2,
-  [{t:'rep',n:3,body:[F,F,P,R]},F,Pr]),
- L('Solange der Weg frei ist','Ich weiß nicht, wie lang der Gang ist. Sag mir: „Solange der Weg frei ist, gehe vorwärts.“',
-  ['########','#S.....L#','########'],1,B3,
-  [{t:'whl',c:'frei',body:[F]},Pr]),
- L('Mit Ecke','Zuerst geradeaus bis zur Wand, dann nach unten.',
-  ['#######','#S....#','#####.#','#####L#','#######'],1,B3,
-  [{t:'whl',c:'frei',body:[F]},R,{t:'whl',c:'frei',body:[F]},Pr]),
- L('Wenn eine Batterie da ist','Wo Batterien liegen, weiß ich nicht. Aber ich kann nachschauen: „Wenn hier eine Batterie liegt, nimm sie.“',
-  ['##########','#S.B.B..L#','##########'],1,B4,
-  [{t:'whl',c:'frei',body:[{t:'iff',c:'batt',body:[P]},F]},Pr]),
- L('Meisterprüfung','Zwei Gänge mit Batterien. Setze alles ein, was du gelernt hast!',
-  ['########','#S.B.B.#','######.#','#L.B...#','########'],1,B4,
-  [{t:'whl',c:'frei',body:[{t:'iff',c:'batt',body:[P]},F]},R,{t:'whl',c:'frei',body:[F]},R,{t:'whl',c:'frei',body:[{t:'iff',c:'batt',body:[P]},F]},Pr])
+ L('l1',1,'Zur Lampe','Hallo! Ich bin ein Roboter und mache genau, was du mir sagst. Bring mich zur Lampe und schalte sie ein.',
+  ['######','#S..L#','######'],1,B1,[F,F,F,Pr],
+  ['Ich muss zur Lampe laufen. Wie oft muss ich vorwärts gehen?','Dreimal vorwärts. Danach muss ich die Lampe einschalten.','Lege: vorwärts, vorwärts, vorwärts, Lampe einschalten.'],'basis'),
+ L('l2',1,'Batterie holen','Die Lampe braucht eine Batterie. Nimm sie unterwegs mit!',
+  ['#######','#S.B.L#','#######'],1,B1,[F,F,P,F,F,Pr],
+  ['Die Lampe braucht die Batterie. Ich muss sie unterwegs mitnehmen.','Ich muss auf dem Feld mit der Batterie stehen, bevor „Batterie nehmen“ kommt.','Zweimal vorwärts, Batterie nehmen, zweimal vorwärts, Lampe einschalten.'],'pick'),
+ L('l3',1,'Um die Ecke','Ich muss mich drehen, um um die Ecke zu kommen.',
+  ['######','#S..##','###.##','###BL#','######'],1,B1,[F,F,R,F,F,P,Lf,F,Pr],
+  ['Der Weg hat Ecken. Zum Abbiegen brauchst du „drehen“.','Zuerst geradeaus bis zur Ecke, dann nach rechts drehen.','vorwärts ×2, rechts, vorwärts ×2, Batterie nehmen, links, vorwärts, Lampe einschalten.'],'turn'),
+ L('l4',1,'Zwei Batterien','Diesmal brauchen wir beide Batterien. Das ist ein langes Programm, oder?',
+  ['#######','#S.B..#','#####.#','#L.B..#','#######'],1,B1,[F,F,P,F,F,R,F,F,R,F,F,P,F,F,Pr],
+  ['Es gibt zwei Batterien. Ich muss beide einsammeln.','Die erste liegt oben im Gang, die zweite unten. Der Weg ist wie ein „U“.','Das wird lang. Nach jeder Batterie kommt „Batterie nehmen“.']),
+ L('r0',2,'Kurz wiederholt','Viermal dasselbe? Dafür gibt es einen Baustein!',
+  ['#######','#S...L#','#######'],1,B2,[rep(4,[F]),Pr],
+  ['Ich muss viermal das Gleiche tun.','Nimm „Wiederhole“ und lege „vorwärts“ hinein.','Wiederhole 4×: vorwärts. Danach Lampe einschalten.'],'rep'),
+ L('l5',2,'Lange Strecke','Schau mal, ein langer Weg! Mit „Wiederhole“ musst du nicht jeden Schritt einzeln legen.',
+  ['###########','#S.......L#','###########'],1,B2,[rep(8,[F]),Pr],
+  ['Der Gang ist lang. Zähle die Felder bis zur Lampe.','Es sind 8 Schritte. Stelle die Zahl bei „Wiederhole“ auf 8.','Wiederhole 8×: vorwärts. Danach Lampe einschalten.']),
+ L('l6',2,'Dreimal dasselbe','Ich sehe das Muster: gehen, gehen, nehmen. Das kann man wiederholen!',
+  ['###########','#S.B.B.B.L#','###########'],1,B2,[rep(3,[F,F,P]),F,F,Pr],
+  ['Welches Muster wiederholt sich auf dem Weg?','Zweimal gehen, dann Batterie nehmen. Das kommt dreimal vor.','Wiederhole 3×: vorwärts, vorwärts, Batterie nehmen. Danach 2× vorwärts und Lampe einschalten.']),
+ L('l7',2,'Treppe','Eine Treppe! Hoch, rechts, hoch, rechts … das ist ein Muster.',
+  ['######','###.L#','##..##','#S.###','######'],1,B2,[rep(2,[F,Lf,F,R]),F,Pr],
+  ['Der Weg sieht aus wie eine Treppe. Welches Stück kommt immer wieder?','Vorwärts, links, vorwärts, rechts. Das ist eine Stufe. Es sind zwei Stufen.','Wiederhole 2×: vorwärts, links, vorwärts, rechts. Danach vorwärts und Lampe einschalten.']),
+ L('l8',2,'Rundherum','Die Batterien liegen in drei Ecken. Zähle die Ecken und wiederhole!',
+  ['#####','#S.B#','#L#.#','#B.B#','#####'],1,B2,[rep(3,[F,F,P,R]),F,Pr],
+  ['Ich laufe einmal rundherum. Was mache ich an jeder Ecke?','An jeder Ecke: zwei Schritte, Batterie nehmen, rechts drehen. Das dreimal.','Wiederhole 3×: vorwärts, vorwärts, Batterie nehmen, rechts. Danach vorwärts und Lampe einschalten.']),
+ L('w0',3,'Kurzer Gang','Probier etwas Neues: „Solange der Weg frei ist“. Ich laufe, bis eine Wand kommt.',
+  ['######','#S..L#','######'],1,B3,[whl([F]),Pr],
+  ['Ich soll laufen, bis eine Wand kommt.','Nimm „Solange“ und lege „vorwärts“ hinein.','Solange der Weg frei ist: vorwärts. Danach Lampe einschalten.'],'while'),
+ L('l9',3,'Solange der Weg frei ist','Ich weiß nicht, wie lang der Gang ist. Sag mir: „Solange der Weg frei ist, gehe vorwärts.“',
+  ['########','#S.....L#','########'],1,B3,[whl([F]),Pr],
+  ['Du musst nicht zählen! „Solange“ hört von allein auf.','Lege „Solange der Weg frei ist“ und darin „vorwärts“.','Solange der Weg frei ist: vorwärts. Danach Lampe einschalten.']),
+ L('l10',3,'Mit Ecke','Zuerst geradeaus bis zur Wand, dann nach unten.',
+  ['#######','#S....#','#####.#','#####L#','#######'],1,B3,[whl([F]),R,whl([F]),Pr],
+  ['Zwei Gänge: erst geradeaus, dann nach unten.','Nach dem ersten „Solange“ musst du rechts drehen.','Solange frei: vorwärts. Rechts. Solange frei: vorwärts. Lampe einschalten.']),
+ L('i0',4,'Eine Batterie suchen','Ich weiß nicht, wo die Batterie liegt. Aber ich kann nachschauen: „Wenn hier eine Batterie liegt, nimm sie.“',
+  ['########','#S.B..L#','########'],1,B4,[whl([iff([P]),F]),Pr],
+  ['Ich soll bei jedem Schritt nachschauen: Liegt hier eine Batterie?','Lege „Solange“, darin „Wenn hier eine Batterie liegt“ mit „Batterie nehmen“, und danach „vorwärts“.','Solange frei: [Wenn Batterie da: nehmen], vorwärts. Danach Lampe einschalten.'],'if'),
+ L('l11',4,'Mehrere Batterien','Jetzt liegen mehrere Batterien im Gang. Du weißt nicht, wo. Aber ich schaue bei jedem Schritt nach!',
+  ['##########','#S.B.B..L#','##########'],1,B4,[whl([iff([P]),F]),Pr],
+  ['Es gibt mehrere Batterien. Ich weiß nicht, wo sie liegen.','Prüfe bei jedem Schritt mit „Wenn“, ob eine Batterie da ist.','Solange frei: [Wenn Batterie da: nehmen], vorwärts. Danach Lampe einschalten.']),
+ L('l12',4,'Meisterprüfung','Zwei Gänge mit Batterien. Setze alles ein, was du gelernt hast!',
+  ['########','#S.B.B.#','######.#','#L.B...#','########'],1,B4,[whl([iff([P]),F]),R,whl([F]),R,whl([iff([P]),F]),Pr],
+  ['Zwei Gänge mit Batterien, dazwischen eine Ecke.','Erster Gang: „Solange“ mit „Wenn“. Dann drehen, den Gang hinunter, wieder drehen.','Solange [Wenn Batterie: nehmen, vorwärts], rechts, Solange [vorwärts], rechts, Solange [Wenn Batterie: nehmen, vorwärts], Lampe einschalten.'])
 ];
+var OLDIDS=['l1','l2','l3','l4','l5','l6','l7','l8','l9','l10','l11','l12'];
 var WORLDS=[
- {name:'Welt 1: Befehle',desc:'Eins nach dem anderen.',from:0,to:3},
- {name:'Welt 2: Wiederholen',desc:'Muster erkennen und kürzer schreiben.',from:4,to:7},
- {name:'Welt 3: Solange',desc:'Schleifen, die von allein aufhören.',from:8,to:9},
- {name:'Welt 4: Wenn-Dann',desc:'Entscheidungen im Programm.',from:10,to:11}
+ {w:1,name:'Welt 1: Befehle',desc:'Eins nach dem anderen.'},
+ {w:2,name:'Welt 2: Wiederholen',desc:'Muster erkennen und kürzer schreiben.'},
+ {w:3,name:'Welt 3: Solange',desc:'Schleifen, die von allein aufhören.'},
+ {w:4,name:'Welt 4: Wenn-Dann',desc:'Entscheidungen im Programm.'}
 ];
+/* Lektionen: kurze Erklärung + Beispiel (andere Karte als im Level) */
+var LESSONS={
+ basis:{title:'Dein erstes Programm',pose:'clip',text:'Ein Programm ist eine Liste von Befehlen. Ich mache sie von oben nach unten, genau in dieser Reihenfolge. Schau zu!',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]},
+ pick:{title:'Batterie nehmen',pose:'idea',text:'Mit „Batterie nehmen“ sammle ich eine Batterie ein, wenn ich auf ihr stehe. Die Lampe geht nur an, wenn ich alle Batterien habe.',map:['#####','#SBL#','#####'],dir:1,prog:[F,P,F,Pr]},
+ turn:{title:'Drehen',pose:'look',text:'Mit „drehen“ schaue ich in eine andere Richtung. Danach geht „vorwärts“ in diese neue Richtung weiter.',map:['####','#S.#','##.#','##L#','####'],dir:1,prog:[F,R,F,F,Pr]},
+ rep:{title:'Wiederhole',pose:'think',text:'Wenn sich etwas wiederholt, nimm „Wiederhole“. Die Zahl sagt, wie oft. Alles im Block mache ich so oft.',map:['######','#S..L#','######'],dir:1,prog:[rep(3,[F]),Pr]},
+ while:{title:'Solange',pose:'idea',text:'„Solange der Weg frei ist“ wiederholt, bis ich vor einer Wand stehe. Ich muss gar nicht zählen!',map:['########','#S....L#','########'],dir:1,prog:[whl([F]),Pr]},
+ if:{title:'Wenn',pose:'think',text:'„Wenn“ prüft etwas. Nur wenn es stimmt, mache ich das im Block. Hier: Nur wenn eine Batterie liegt, nehme ich sie.',map:['########','#S..B.L#','########'],dir:1,prog:[whl([iff([P]),F]),Pr]}
+};
 function size(arr){var n=0;arr.forEach(function(s){n++;if(s.body)n+=size(s.body)});return n}
 LEVELS.forEach(function(l){l.par=size(l.sol)});
 /* ---------- Interpreter ---------- */
@@ -273,11 +342,11 @@ function parse(lv){
   return {g:g,st:st};
 }
 function run(lv,prog){
-  var P=parse(lv),g=P.g,s=P.st,trace=[],steps=0,res={ok:false,why:''};
+  var PP=parse(lv),g=PP.g,s=PP.st,trace=[],steps=0,res={ok:false,why:''};
   function cell(x,y){return (g[y]&&g[y][x])||'#'}
   function snap(id,extra){var c={id:id,x:s.x,y:s.y,d:s.d,carry:s.carry,taken:Object.assign({},s.taken),lamp:s.lamp};if(extra)for(var k in extra)c[k]=extra[k];trace.push(c)}
   function cond(k){
-    if(k==='frei'){var c=cell(s.x+DX[s.d],s.y+DY[s.d]);return c!=='#'}
+    if(k==='frei')return cell(s.x+DX[s.d],s.y+DY[s.d])!=='#';
     if(k==='batt')return cell(s.x,s.y)==='B'&&!s.taken[s.x+','+s.y];
     return false;
   }
@@ -292,7 +361,9 @@ function run(lv,prog){
       }else if(n.t==='left'){s.d=(s.d+3)%4;snap(n.id)}
       else if(n.t==='right'){s.d=(s.d+1)%4;snap(n.id)}
       else if(n.t==='pick'){
-        if(cell(s.x,s.y)==='B'&&!s.taken[s.x+','+s.y]){s.taken[s.x+','+s.y]=1;s.carry++;snap(n.id)}else{snap(n.id);}
+        var got=cell(s.x,s.y)==='B'&&!s.taken[s.x+','+s.y];
+        if(got){s.taken[s.x+','+s.y]=1;s.carry++}
+        snap(n.id,{got:got?1:0});
       }else if(n.t==='press'){
         if(cell(s.x,s.y)==='L'){if(s.carry>=s.total){s.lamp=true;snap(n.id);res.ok=true;return false}else{snap(n.id);res.why='need';return false}}
         snap(n.id);res.why='nolamp';return false;
@@ -319,6 +390,10 @@ var mem={};
 var store={get:function(k){try{var v=localStorage.getItem(k);return v===null?mem[k]:v}catch(e){return mem[k]}},set:function(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}};
 var S;try{S=JSON.parse(store.get('tl-code')||'null')}catch(e){S=null}
 if(!S||typeof S!=='object')S={stars:{},funken:0,spent:0,owned:{winkt:1}};
+if(!S.seen)S.seen={};
+if(S.v!==2){ /* alte Speicherstände (Index) auf Level-IDs umstellen */
+  var ns={};Object.keys(S.stars).forEach(function(k){ns[/^\d+$/.test(k)?(OLDIDS[+k]||k):k]=S.stars[k]});S.stars=ns;S.v=2;
+}
 function save(){store.set('tl-code',JSON.stringify(S))}
 function $(i){return document.getElementById(i)}
 function sh(n){var s='';for(var i=0;i<3;i++)s+=i<n?'★':'<span class="off">★</span>';return s}
@@ -326,20 +401,48 @@ function total(){var t=0;for(var k in S.stars)t+=S.stars[k];return t}
 var POSES={winkt:'Mr. Tec grüßt',look:'Neugierig',think:'Nachdenklich',idea:'Geistesblitz',clip:'Der Erklärer',feiert:'Jubel!'};
 var COST={winkt:0,look:5,think:8,idea:10,clip:12,feiert:15};
 function say(el,img,t,p){$(el).textContent=t;$(img).src='assets/tec-'+p+'.webp'}
+/* ---------- Ton (Synthesizer, keine Dateien) ---------- */
+var AC=null,muted=store.get('tl-code-mute')==='1';
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
+function tone(f,d,type,v,slide,at){
+  if(muted)return;var c=ac();if(!c)return;
+  var t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03);
+}
+var SFX={
+ ui:function(){tone(720,.05,'sine',.07)},
+ tick:function(){tone(950,.035,'square',.025)},
+ step:function(){tone(320,.09,'square',.05,190)},
+ turn:function(){tone(420,.14,'triangle',.08,860)},
+ pick:function(){tone(660,.1,'sine',.13);tone(990,.2,'sine',.13,null,.09)},
+ nothing:function(){tone(240,.12,'triangle',.06,180)},
+ bump:function(){tone(130,.22,'sawtooth',.13,60)},
+ fail:function(){tone(420,.22,'triangle',.12,320);tone(310,.34,'triangle',.12,200,.22)},
+ lamp:function(){tone(180,.2,'sawtooth',.05,900);tone(1318,.3,'sine',.12,null,.18)},
+ win:function(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,.26,'triangle',.13,null,.12+i*.11)})},
+ star:function(){tone(880,.12,'sine',.1);tone(1320,.2,'sine',.1,null,.1)}
+};
+function setMute(m){muted=m;store.set('tl-code-mute',m?'1':'0');$('snd').textContent=m?'🔇':'🔊'}
 /* ---------- Karte ---------- */
-function unlocked(i){return i===0||!!S.stars[i-1]}
+function done(i){return !!S.stars[LEVELS[i].id]}
+function unlocked(i){if(i===0||done(i-1))return true;for(var j=i;j<LEVELS.length;j++)if(done(j))return true;return false}
 function renderHome(){
   $('chipF').textContent='⚡ '+(S.funken-S.spent);$('chipS').textContent='⭐ '+total();
-  var m=$('t-map');m.innerHTML='';
+  var m=$('t-map');m.innerHTML='';var num=0;
   WORLDS.forEach(function(w){
     var d=document.createElement('div');d.className='world';
     d.innerHTML='<h3>'+w.name+'</h3><p>'+w.desc+'</p>';
     var row=document.createElement('div');row.className='lv';
-    for(var i=w.from;i<=w.to;i++)(function(i){
-      var b=document.createElement('button');b.className='lb'+(S.stars[i]?' done':'');
-      b.innerHTML=(i+1)+'<small>'+sh(S.stars[i]||0)+'</small>';b.disabled=!unlocked(i);
-      b.setAttribute('aria-label','Level '+(i+1)+(unlocked(i)?'':' gesperrt')+', '+(S.stars[i]||0)+' Sterne');
-      b.onclick=function(){openLevel(i)};row.appendChild(b)})(i);
+    LEVELS.forEach(function(lv,i){
+      if(lv.w!==w.w)return;
+      var n=i+1,b=document.createElement('button'),st=S.stars[lv.id]||0;
+      b.className='lb'+(st?' done':'');
+      b.innerHTML=n+'<small>'+sh(st)+'</small>';b.disabled=!unlocked(i);
+      b.setAttribute('aria-label','Level '+n+(unlocked(i)?'':' gesperrt')+', '+st+' Sterne');
+      b.onclick=function(){SFX.ui();openLevel(i)};row.appendChild(b);
+    });
     d.appendChild(row);m.appendChild(d);
   });
   var soon=document.createElement('div');soon.className='world soon';
@@ -350,36 +453,42 @@ function renderHome(){
     var own=!!S.owned[k],d=document.createElement('div');d.className='st'+(own?'':' lock');
     d.innerHTML='<img src="assets/tec-'+k+'.webp" alt="'+(own?POSES[k]:'Noch verschlossen')+'"><b>'+(own?POSES[k]:'???')+'</b>';
     if(!own){var b=document.createElement('button');b.textContent='⚡ '+COST[k];b.disabled=(S.funken-S.spent)<COST[k];
-      b.onclick=function(){S.spent+=COST[k];S.owned[k]=1;save();renderHome()};d.appendChild(b)}
+      b.onclick=function(){S.spent+=COST[k];S.owned[k]=1;save();SFX.star();renderHome()};d.appendChild(b)}
     al.appendChild(d);
   });
   var n=Object.keys(S.stars).length;
-  say('hTxt','hImg',n===0?'Hallo, kleiner Programmierer! Ich bin Mr. Tec. Du sagst mir, was ich tun soll, ich mache es genau so.':n===LEVELS.length?'Alle Level geschafft! Du bist ein echter Programmierer!':'Willkommen zurück! Welches Level schaffst du heute?',n===LEVELS.length?'feiert':'winkt');
+  say('hTxt','hImg',n===0?'Hallo, kleiner Programmierer! Ich bin Mr. Tec. Du sagst mir, was ich tun soll, ich mache es genau so.':n>=LEVELS.length?'Alle Level geschafft! Du bist ein echter Programmierer!':'Willkommen zurück! Welches Level schaffst du heute?',n>=LEVELS.length?'feiert':'winkt');
 }
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
   document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});
   $('t-map').hidden=b.dataset.t!=='map';$('t-album').hidden=b.dataset.t!=='album'}});
-/* ---------- Level ---------- */
-var cur=0,prog=[],active=null,uid=0,busy=false,runId=0,hist=[];
+/* ---------- Programm bearbeiten ---------- */
+var cur=0,prog=[],active=null,uid=0,busy=false,runId=0,hist=[],fails=0,hintN=0;
 function nid(){return 'n'+(++uid)}
 function find(list,id){for(var i=0;i<list.length;i++){var n=list[i];if(n.id===id)return n;if(n.body){var r=find(n.body,id);if(r)return r}}return null}
 function removeNode(list,id){for(var i=0;i<list.length;i++){if(list[i].id===id){list.splice(i,1);return true}if(list[i].body&&removeNode(list[i].body,id))return true}return false}
+function parentOf(list,id,par){for(var i=0;i<list.length;i++){if(list[i].id===id)return par||null;if(list[i].body){var r=parentOf(list[i].body,id,list[i].id);if(r!==undefined)return r}}return undefined}
 function snapshotProg(){hist.push(JSON.stringify(prog))}
 function openLevel(i){
-  cur=i;prog=[];active=null;hist=[];busy=false;
+  cur=i;prog=[];active=null;hist=[];busy=false;fails=0;hintN=0;
   $('home').style.display='none';$('lvl').classList.add('on');document.querySelector('main').classList.add('wide');
   var lv=LEVELS[i];$('lTitle').textContent='Level '+(i+1)+' · '+lv.title;
   say('lTxt','lImg',lv.intro,'clip');$('msg').textContent='';
+  $('hint').classList.remove('pulse');$('hint').textContent='💡 Tipp';
+  $('lessonBtn').style.display=lv.lesson?'':'none';
   buildGrid(lv);buildPal(lv);renderProg();window.scrollTo(0,0);
+  if(lv.lesson&&!S.seen[lv.lesson]){showLesson(lv.lesson)}
 }
+/* ---------- 3D-Welt ---------- */
 var ang=0,lastPos='',mode3=store.get('tl-code-3d')!=='0';
-function csFor(cols,rows){
+function csFor(cols){
   var host=$('grid').parentElement,avail=Math.min((host&&host.clientWidth?host.clientWidth:window.innerWidth)-30,560);
   return Math.max(34,Math.min(64,Math.floor(avail/cols)));
 }
 function buildGrid(lv){
-  var P=parse(lv),g=P.g,rows=g.length,cols=g[0].length,cs=csFor(cols,rows);
-  ang=0;lastPos='';var el=$('grid');el.innerHTML='';el.className='grid'+(mode3?' view3d':'');el.style.setProperty('--cs',cs+'px');
+  var PP=parse(lv),g=PP.g,rows=g.length,cols=g[0].length,cs=csFor(cols);
+  ang=0;lastPos='';
+  var el=$('grid');el.innerHTML='';el.className='grid'+(mode3?' view3d':'');el.style.setProperty('--cs',cs+'px');
   $('tg').textContent=mode3?'2D':'3D';$('tg').setAttribute('aria-label',mode3?'Zur 2D-Ansicht wechseln':'Zur 3D-Ansicht wechseln');
   if(!mode3){
     el.style.width=cs*cols+'px';el.style.height=cs*rows+'px';el.style.display='block';
@@ -389,86 +498,92 @@ function buildGrid(lv){
       if(c==='L')d.innerHTML='<span class="lamp off" id="lamp">💡</span>';
       el.appendChild(d)});});
     var t=document.createElement('div');t.className='tok';t.id='tok';t.innerHTML='<i></i>';el.appendChild(t);
-    place(P.st);return;
+    place(PP.st);return;
   }
   var wh=Math.round(cs*.3),W=cs*cols,H=cs*rows;
   el.style.width='100%';el.style.height=Math.round(H*.56+cs*1.9)+'px';el.style.display='flex';
   var sc=document.createElement('div');sc.className='scene3';sc.style.width=W+'px';sc.style.height=H+'px';sc.style.marginTop=Math.round(cs*1.2-H*.26)+'px';
   el.appendChild(sc);
-  var wl=[];
+  function face(st){var f=document.createElement('div');f.className='wf';f.style.cssText=st;return f}
+  function bb(id,em,h,cls){var b=document.createElement('div');b.className='bb';b.style.cssText='width:'+cs+'px;height:'+h+'px;left:0;top:'+(cs*.6-h)+'px';b.innerHTML='<span class="em'+(cls?' '+cls:'')+'" id="'+id+'">'+em+'</span>';return b}
   g.forEach(function(row,y){row.forEach(function(c,x){
     var tl=document.createElement('div');tl.className='t3';tl.style.cssText='left:'+x*cs+'px;top:'+y*cs+'px;width:'+cs+'px;height:'+cs+'px';
     if(c==='#'){
       var w=document.createElement('div');w.className='wl';w.style.cssText='left:0;top:0;width:'+cs+'px;height:'+cs+'px';
-      var top=face('width:'+cs+'px;height:'+cs+'px;background:#7A808A;transform:translateZ('+wh+'px)');
-      var sf=face('left:0;top:'+cs+'px;width:'+cs+'px;height:'+wh+'px;background:#4B5058;transform-origin:top;transform:rotateX(90deg)');
-      var nf=face('left:0;top:0;width:'+cs+'px;height:'+wh+'px;background:#40444B;transform-origin:top;transform:rotateX(90deg)');
-      var ef=face('left:'+cs+'px;top:0;width:'+wh+'px;height:'+cs+'px;background:#363A40;transform-origin:left;transform:rotateY(-90deg)');
-      var wf=face('left:0;top:0;width:'+wh+'px;height:'+cs+'px;background:#363A40;transform-origin:left;transform:rotateY(-90deg)');
-      [nf,wf,sf,ef,top].forEach(function(f){w.appendChild(f)});tl.appendChild(w);
+      [face('left:0;top:0;width:'+cs+'px;height:'+wh+'px;background:#40444B;transform-origin:top;transform:rotateX(90deg)'),
+       face('left:0;top:0;width:'+wh+'px;height:'+cs+'px;background:#363A40;transform-origin:left;transform:rotateY(-90deg)'),
+       face('left:0;top:'+cs+'px;width:'+cs+'px;height:'+wh+'px;background:#4B5058;transform-origin:top;transform:rotateX(90deg)'),
+       face('left:'+cs+'px;top:0;width:'+wh+'px;height:'+cs+'px;background:#363A40;transform-origin:left;transform:rotateY(-90deg)'),
+       face('width:'+cs+'px;height:'+cs+'px;background:linear-gradient(135deg,#8A909A,#737983);border-radius:3px;transform:translateZ('+wh+'px)')].forEach(function(f){w.appendChild(f)});
+      tl.appendChild(w);
     }else{
       var fl=document.createElement('div');fl.className='fl'+((x+y)%2?' alt':'')+(c==='L'?' lampt':'');if(c==='L')fl.id='lfl';tl.appendChild(fl);
-      if(c==='B')tl.appendChild(bb('b'+x+'_'+y,'🔋',cs,cs*.95));
-      if(c==='L')tl.appendChild(bb('lamp','💡',cs,cs*1.1,'lamp off'));
+      if(c==='B')tl.appendChild(bb('b'+x+'_'+y,'🔋',cs*.95));
+      if(c==='L')tl.appendChild(bb('lamp','💡',cs*1.1,'lamp off'));
     }
     sc.appendChild(tl);
   });});
   var tk=document.createElement('div');tk.className='tk3';tk.id='tok';tk.style.cssText='left:0;top:0;width:'+cs+'px;height:'+cs+'px';
   var ar=document.createElement('div');ar.className='arrow';ar.id='arw';ar.style.cssText='inset:0';
-  var sh=document.createElement('div');sh.className='shadow';sh.style.cssText='left:'+cs*.15+'px;top:'+cs*.22+'px;width:'+cs*.7+'px;height:'+cs*.55+'px';
+  var shd=document.createElement('div');shd.className='shadow';shd.style.cssText='left:'+cs*.15+'px;top:'+cs*.22+'px;width:'+cs*.7+'px;height:'+cs*.55+'px';
   var fig=document.createElement('div');fig.className='fig';fig.id='fig';
   var fgb=document.createElement('div');fgb.className='fgb';fig.appendChild(fgb);
-  function shade(c,k){var n=parseInt(c.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,bl=n&255;r=Math.round(r*k);g=Math.round(g*k);bl=Math.round(bl*k);return 'rgb('+r+','+g+','+bl+')'}
-  function box(x,y,z,w,d,h,col){
+  function shade(c,k){var n=parseInt(c.slice(1),16),r=Math.round(((n>>16)&255)*k),gg=Math.round(((n>>8)&255)*k),bl=Math.round((n&255)*k);return 'rgb('+r+','+gg+','+bl+')'}
+  function box(par,x,y,z,w2,d,h,col){
     var bx=document.createElement('div');bx.className='bx';
-    bx.style.cssText='left:0;top:0;width:'+w*cs+'px;height:'+d*cs+'px;transform:translate3d('+x*cs+'px,'+y*cs+'px,'+z*cs+'px)';
-    var W=w*cs,D=d*cs,H=h*cs;
+    bx.style.cssText='left:0;top:0;width:'+w2*cs+'px;height:'+d*cs+'px;transform:translate3d('+x*cs+'px,'+y*cs+'px,'+z*cs+'px)';
+    var Wd=w2*cs,D=d*cs,Hh=h*cs;
     function f(st,c){var e=document.createElement('div');e.className='wf';e.style.cssText=st+';background:'+c;bx.appendChild(e)}
-    f('left:0;top:0;width:'+W+'px;height:'+H+'px;transform-origin:top;transform:rotateX(90deg)',shade(col,.95));
-    f('left:0;top:'+D+'px;width:'+W+'px;height:'+H+'px;transform-origin:top;transform:rotateX(90deg)',shade(col,.75));
-    f('left:0;top:0;width:'+H+'px;height:'+D+'px;transform-origin:left;transform:rotateY(-90deg)',shade(col,.7));
-    f('left:'+W+'px;top:0;width:'+H+'px;height:'+D+'px;transform-origin:left;transform:rotateY(-90deg)',shade(col,.85));
-    f('left:0;top:0;width:'+W+'px;height:'+D+'px;transform:translateZ('+H+'px)',col);
-    fgb.appendChild(bx);return bx;
+    f('left:0;top:0;width:'+Wd+'px;height:'+Hh+'px;transform-origin:top;transform:rotateX(90deg)',shade(col,.95));
+    f('left:0;top:'+D+'px;width:'+Wd+'px;height:'+Hh+'px;transform-origin:top;transform:rotateX(90deg)',shade(col,.75));
+    f('left:0;top:0;width:'+Hh+'px;height:'+D+'px;transform-origin:left;transform:rotateY(-90deg)',shade(col,.7));
+    f('left:'+Wd+'px;top:0;width:'+Hh+'px;height:'+D+'px;transform-origin:left;transform:rotateY(-90deg)',shade(col,.85));
+    f('left:0;top:0;width:'+Wd+'px;height:'+D+'px;transform:translateZ('+Hh+'px)',col);
+    par.appendChild(bx);return bx;
   }
-  /* Mr. Tec: Schuhe, Beine, Laborkittel, Arme, Kopf, Helm, Brille (Blickrichtung = oben/Norden) */
-  box(.30,.38,0,.17,.26,.07,'#F2F2F2');box(.53,.38,0,.17,.26,.07,'#F2F2F2');
-  box(.32,.42,.07,.14,.18,.22,'#3A3D44');box(.54,.42,.07,.14,.18,.22,'#3A3D44');
-  box(.24,.34,.29,.52,.32,.36,'#F6F6F3');
-  box(.24,.32,.29,.52,.04,.05,'#2B2D31');
-  box(.13,.38,.30,.11,.22,.32,'#F6F6F3');box(.76,.38,.30,.11,.22,.32,'#F6F6F3');
-  box(.13,.40,.26,.11,.18,.06,'#E7B590');box(.76,.40,.26,.11,.18,.06,'#E7B590');
-  box(.33,.34,.65,.34,.30,.26,'#E7B590');
-  box(.30,.31,.83,.40,.36,.12,'#F2A900');box(.34,.26,.83,.32,.06,.04,'#D98F00');
-  box(.35,.29,.72,.13,.05,.09,'#2B2D31');box(.52,.29,.72,.13,.05,.09,'#2B2D31');
-  box(.37,.285,.74,.09,.02,.05,'#9FD8FF');box(.54,.285,.74,.09,.02,.05,'#9FD8FF');
-  box(.42,.30,.67,.16,.04,.04,'#5A3A22');
-  var m=fig;
-  tk.appendChild(ar);tk.appendChild(sh);tk.appendChild(m);sc.appendChild(tk);
-  place(P.st);
-  function face(st){var f=document.createElement('div');f.className='wf';f.style.cssText=st;return f}
-  function bb(id,em,cs,h,cls){var b=document.createElement('div');b.className='bb';b.style.cssText='width:'+cs+'px;height:'+h+'px;left:0;top:'+(cs*.6-h)+'px';b.innerHTML='<span class="em'+(cls?' '+cls:'')+'" id="'+id+'" style="'+'">'+em+'</span>';return b}
+  function grp(cls,ox,oy,oz){var d=document.createElement('div');d.className=cls;d.style.transformOrigin=ox*cs+'px '+oy*cs+'px '+oz*cs+'px';fgb.appendChild(d);return d}
+  var gl=grp('legL',.39,.51,.29),gr=grp('legR',.62,.51,.29);
+  box(gl,.30,.38,0,.17,.26,.07,'#F2F2F2');box(gl,.32,.42,.07,.14,.18,.22,'#3A3D44');
+  box(gr,.53,.38,0,.17,.26,.07,'#F2F2F2');box(gr,.54,.42,.07,.14,.18,.22,'#3A3D44');
+  box(fgb,.24,.34,.29,.52,.32,.36,'#F6F6F3');box(fgb,.24,.32,.29,.52,.04,.05,'#2B2D31');
+  var al=grp('armL',.185,.49,.62),ar2=grp('armR',.815,.49,.62);
+  box(al,.13,.38,.30,.11,.22,.32,'#F6F6F3');box(al,.13,.40,.26,.11,.18,.06,'#E7B590');
+  box(ar2,.76,.38,.30,.11,.22,.32,'#F6F6F3');box(ar2,.76,.40,.26,.11,.18,.06,'#E7B590');
+  box(fgb,.33,.34,.65,.34,.30,.26,'#E7B590');
+  box(fgb,.30,.31,.83,.40,.36,.12,'#F2A900');box(fgb,.34,.26,.83,.32,.06,.04,'#D98F00');
+  box(fgb,.35,.29,.72,.13,.05,.09,'#2B2D31');box(fgb,.52,.29,.72,.13,.05,.09,'#2B2D31');
+  box(fgb,.37,.285,.74,.09,.02,.05,'#9FD8FF');box(fgb,.54,.285,.74,.09,.02,.05,'#9FD8FF');
+  box(fgb,.42,.30,.67,.16,.04,.04,'#5A3A22');
+  tk.appendChild(ar);tk.appendChild(shd);tk.appendChild(fig);sc.appendChild(tk);
+  place(PP.st);
 }
-$('tg').onclick=function(){if(busy)return;mode3=!mode3;store.set('tl-code-3d',mode3?'1':'0');buildGrid(LEVELS[cur])};
 function place(s){
   var cs=parseInt($('grid').style.getPropertyValue('--cs'));
+  $('tok').style.transform='translate('+s.x*cs+'px,'+s.y*cs+'px)';
+  var tk=$('tok');
   if(mode3){
-    $('tok').style.transform='translate('+s.x*cs+'px,'+s.y*cs+'px)';
-    var tgt=s.d*90,dl=((tgt-(ang%360))+540)%360-180;ang+=dl;
+    var dl=((s.d*90-(ang%360))+540)%360-180;ang+=dl;
     $('arw').style.transform='rotate('+ang+'deg)';$('fig').style.transform='rotateZ('+ang+'deg) scale3d(1.35,1.35,1.35)';
-    var pos=s.x+','+s.y,tk=$('tok');
+    var pos=s.x+','+s.y;
     if(pos!==lastPos&&lastPos){tk.classList.remove('hop');void tk.offsetWidth;tk.classList.add('hop')}
     lastPos=pos;tk.classList.toggle('cheer',!!s.lamp);
-  }else{
-    $('tok').style.transform='translate('+s.x*cs+'px,'+s.y*cs+'px)';
-    $('tok').firstChild.style.transform='rotate('+s.d*90+'deg)';
+  }else{tk.firstChild.style.transform='rotate('+s.d*90+'deg)'}
+  var PP=parse(LEVELS[cur]);
+  for(var y=0;y<PP.g.length;y++)for(var x=0;x<PP.g[y].length;x++){
+    var e=$('b'+x+'_'+y);if(!e)continue;var gone=!!(s.taken&&s.taken[x+','+y]);
+    if(mode3)e.parentNode.classList.toggle('gone',gone);else e.style.visibility=gone?'hidden':'visible';
   }
-  var lv=LEVELS[cur],P=parse(lv);
-  for(var y=0;y<P.g.length;y++)for(var x=0;x<P.g[y].length;x++){var e=$('b'+x+'_'+y);if(e)e.style.visibility=s.taken&&s.taken[x+','+y]?'hidden':'visible'}
   var l=$('lamp');if(l)l.classList.toggle('off',!s.lamp);
   var lf=$('lfl');if(lf)lf.classList.toggle('lampon',!!s.lamp);
-  var need=P.st.total;$('carry').textContent=need?'🔋 '+s.carry+' von '+need:'';
+  var need=PP.st.total;$('carry').textContent=need?'🔋 '+s.carry+' von '+need:'';
 }
+$('tg').onclick=function(){if(busy)return;mode3=!mode3;store.set('tl-code-3d',mode3?'1':'0');SFX.ui();buildGrid(LEVELS[cur])};
+$('snd').onclick=function(){setMute(!muted);if(!muted){ac();SFX.ui()}};
+function confetti(){
+  var st=document.querySelector('.stage'),cols=['#F2A900','#2E9E5B','#2F6FDE','#D9453D','#8E5BD9','#E8742A'];
+  for(var i=0;i<36;i++){var c=document.createElement('i');c.className='conf';c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%cols.length];c.style.animationDelay=(Math.random()*.5)+'s';c.style.animationDuration=(1.2+Math.random()*.9)+'s';st.appendChild(c);(function(c){setTimeout(function(){c.remove()},2800)})(c)}
+}
+/* ---------- Programm-Editor ---------- */
 function buildPal(lv){
   var p=$('pal');p.innerHTML='';
   lv.pal.forEach(function(k){
@@ -483,13 +598,11 @@ function add(k){
   if(BLOCKS[k].cont)n.body=[];
   var tgt=active&&find(prog,active);var list=tgt&&tgt.body?tgt.body:prog;
   if(size(prog)>=40){hist.pop();return}
-  list.push(n);
+  list.push(n);SFX.tick();
   if(n.body)active=n.id;
   renderProg();
   var pr=document.querySelector('.prog');pr.scrollTop=pr.scrollHeight;
 }
-function parentOf(list,id,par){for(var i=0;i<list.length;i++){if(list[i].id===id)return par||null;if(list[i].body){var r=parentOf(list[i].body,id,list[i].id);if(r!==undefined)return r}}return undefined}
-$('out').onclick=function(){if(busy||!active)return;var p=parentOf(prog,active,null);active=p||null;renderProg()};
 function renderProg(){
   $('out').style.display=active?'':'none';
   var root=$('root');root.innerHTML='';root.className='root'+(active?'':' act');
@@ -507,9 +620,9 @@ function renderList(list){
       var hd=document.createElement('div');hd.className='hd';
       var lab=document.createElement('span');lab.textContent=def.t;hd.appendChild(lab);
       if(n.t==='rep'){var nb=document.createElement('button');nb.textContent=n.n+'×';nb.setAttribute('aria-label','Anzahl ändern, jetzt '+n.n);
-        nb.onclick=function(e){e.stopPropagation();if(busy)return;n.n=n.n>=9?2:n.n+1;renderProg()};hd.appendChild(nb)}
+        nb.onclick=function(e){e.stopPropagation();if(busy)return;n.n=n.n>=9?2:n.n+1;SFX.tick();renderProg()};hd.appendChild(nb)}
       else{var cb=document.createElement('button');cb.textContent=CONDS[n.c];cb.setAttribute('aria-label','Bedingung ändern');
-        cb.onclick=function(e){e.stopPropagation();if(busy)return;n.c=CKEYS[(CKEYS.indexOf(n.c)+1)%CKEYS.length];renderProg()};hd.appendChild(cb)}
+        cb.onclick=function(e){e.stopPropagation();if(busy)return;n.c=CKEYS[(CKEYS.indexOf(n.c)+1)%CKEYS.length];SFX.tick();renderProg()};hd.appendChild(cb)}
       var x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Block entfernen');
       x.onclick=function(e){e.stopPropagation();if(busy)return;snapshotProg();removeNode(prog,n.id);if(active===n.id||!find(prog,active))active=null;renderProg()};hd.appendChild(x);
       var bd=document.createElement('div');bd.className='bd';
@@ -526,15 +639,25 @@ function renderList(list){
   });
   return st;
 }
+$('out').onclick=function(){if(busy||!active)return;var p=parentOf(prog,active,null);active=p||null;renderProg()};
 $('undo').onclick=function(){if(busy||!hist.length)return;prog=JSON.parse(hist.pop());if(!find(prog,active))active=null;renderProg()};
 $('clr').onclick=function(){if(busy||!prog.length)return;snapshotProg();prog=[];active=null;renderProg();resetStage()};
-function resetStage(){var P=parse(LEVELS[cur]);place(P.st);$('msg').textContent='';document.querySelectorAll('.run').forEach(function(e){e.classList.remove('run')})}
+function resetStage(){var PP=parse(LEVELS[cur]);place(PP.st);$('msg').textContent='';document.querySelectorAll('.run,.bad').forEach(function(e){e.classList.remove('run');e.classList.remove('bad')})}
+/* ---------- Tipps ---------- */
+$('hint').onclick=function(){
+  var lv=LEVELS[cur];SFX.ui();
+  if(hintN>=lv.hints.length){say('lTxt','lImg','Mehr Tipps habe ich nicht. Tippe auf „Leeren“ und probiere es noch einmal ganz in Ruhe.','think');return}
+  say('lTxt','lImg','Tipp '+(hintN+1)+' von '+lv.hints.length+': '+lv.hints[hintN],'idea');hintN++;
+  $('hint').classList.remove('pulse');$('hint').textContent='💡 Tipp ('+hintN+'/'+lv.hints.length+')';
+};
+$('lessonBtn').onclick=function(){var lv=LEVELS[cur];if(lv.lesson){SFX.ui();showLesson(lv.lesson)}};
+/* ---------- Programm ausführen ---------- */
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('go').onclick=async function(){
   if(busy)return;if(!prog.length){$('msg').textContent='Lege erst ein paar Bausteine.';return}
-  resetStage();busy=true;var my=++runId;$('go').disabled=true;
-  var lv=LEVELS[cur],r=run(lv,prog),last=null;
+  ac();resetStage();busy=true;var my=++runId;$('go').disabled=true;
+  var lv=LEVELS[cur],r=run(lv,prog),last=null,prevCarry=0;
   say('lTxt','lImg','Los geht’s!','look');
   for(var i=0;i<r.trace.length;i++){
     if(my!==runId)return;
@@ -542,36 +665,108 @@ $('go').onclick=async function(){
     if(last){var o=$('e'+last);if(o)o.classList.remove('run')}
     var e=$('e'+t.id);if(e)e.classList.add('run');last=t.id;
     place(t);
-    if(t.bump){var tk=$('tok');tk.classList.add(mode3?'bump':'bump');await sleep(300);tk.classList.remove('bump')}
+    var nd=find(prog,t.id),k=nd&&nd.t;
+    if(t.bump){SFX.bump();$('tok').classList.add('bump');await sleep(300);$('tok').classList.remove('bump')}
+    else if(k==='fwd')SFX.step();else if(k==='left'||k==='right')SFX.turn();
+    else if(k==='pick'){if(t.got)SFX.pick();else SFX.nothing()}
+    else if(k==='press'&&t.lamp)SFX.lamp();
+    else SFX.tick();
     await sleep(reduced?150:340);
   }
   if(last){var o2=$('e'+last);if(o2)o2.classList.remove('run')}
   busy=false;$('go').disabled=false;
   if(r.ok){
     say('lTxt','lImg','Die Lampe leuchtet! Das hast du programmiert!','feiert');
-    await sleep(800);finish(r.blocks);
+    confetti();SFX.win();await sleep(2400);finish(r.blocks);
   }else{
-    var why={wall:'Aua, da ist eine Wand! Schau dir die Stelle an, wo ich stehe.',need:'Die Lampe braucht noch mehr Batterien. Hast du alle eingesammelt?',nolamp:'Hier ist keine Lampe. Ich muss erst zur Lampe gehen.',loop:'Das dauert zu lange – mein Programm hört nie auf. Schau dir die Schleife an.',end:'Mein Programm ist zu Ende, aber die Lampe ist noch aus. Was fehlt noch?'}[r.why];
-    say('lTxt','lImg',why,'think');$('msg').textContent='Tipp: Tippe auf Zurück oder auf einen Baustein, um dein Programm zu ändern.';
+    fails++;SFX.fail();
+    var why={wall:'Aua, da ist eine Wand! Schau dir den roten Baustein an.',need:'Die Lampe braucht noch mehr Batterien. Hast du alle eingesammelt?',nolamp:'Hier ist keine Lampe. Ich muss erst zur Lampe gehen.',loop:'Das dauert zu lange – mein Programm hört nie auf. Schau dir die Schleife an.',end:'Mein Programm ist zu Ende, aber die Lampe ist noch aus. Was fehlt noch?'}[r.why];
+    var lt=r.trace.length?r.trace[r.trace.length-1].id:null,eb=lt&&$('e'+lt);
+    if(eb&&(r.why==='wall'||r.why==='need'||r.why==='nolamp'))eb.classList.add('bad');
+    say('lTxt','lImg',why,'think');
+    $('msg').textContent=fails>=2?'Tipp: Tippe auf „💡 Tipp“, dann helfe ich dir weiter.':'Du kannst Bausteine mit Antippen entfernen, oder mit „Zurück“ den letzten Schritt rückgängig machen.';
+    if(fails>=2)$('hint').classList.add('pulse');
   }
 };
 function finish(blocks){
-  var lv=LEVELS[cur],stars=blocks<=lv.par?3:blocks<=lv.par+3?2:1;
-  var prev=S.stars[cur]||0,gain=(prev?0:5)+Math.max(0,stars-prev)*5;
-  if(stars>prev)S.stars[cur]=stars;S.funken+=gain;save();
+  var lv=LEVELS[cur],stars=blocks<=lv.par?3:blocks<=lv.par+3?2:1,id=lv.id;
+  var prev=S.stars[id]||0,gain=(prev?0:5)+Math.max(0,stars-prev)*5;
+  if(stars>prev)S.stars[id]=stars;S.funken+=gain;save();
   $('mStars').innerHTML=sh(stars);
-  $('mReward').textContent=gain>0?'+'+gain+' Funken ⚡':'Schon mal geschafft – versuch es mit weniger Bausteinen!';
+  $('mReward').textContent=gain>0?'+'+gain+' Funken ⚡':stars>=3?'Du hast schon alle Sterne – super!':'Schon mal geschafft – versuch es mit weniger Bausteinen!';
   $('mTip').textContent=stars===3?'Perfekt! Kürzer geht es kaum.':'Du hast '+blocks+' Bausteine gebraucht. Mit '+lv.par+' oder weniger gibt es 3 Sterne.';
   $('mNext').style.display=cur<LEVELS.length-1?'':'none';
   $('modal').classList.add('on');$('mNext').focus();
+  for(var s2=0;s2<stars;s2++)(function(k){setTimeout(function(){SFX.star()},k*220)})(s2);
 }
-function toMap(){runId++;busy=false;$('modal').classList.remove('on');$('lvl').classList.remove('on');document.querySelector('main').classList.remove('wide');$('home').style.display='';renderHome();window.scrollTo(0,0)}
+function toMap(){runId++;busy=false;$('modal').classList.remove('on');$('lesson').classList.remove('on');$('lvl').classList.remove('on');document.querySelector('main').classList.remove('wide');$('home').style.display='';renderHome();window.scrollTo(0,0)}
 $('back').onclick=toMap;$('mMap').onclick=toMap;
 $('mNext').onclick=function(){$('modal').classList.remove('on');openLevel(cur+1)};
+/* ---------- Lektionen ---------- */
+var lessonRun=0;
+function assignIds(list,pre){list.forEach(function(n){n.id=pre+(++uid);if(n.body)assignIds(n.body,pre)})}
+function staticList(list){
+  var st=document.createElement('div');st.className='stack';
+  list.forEach(function(n){
+    var def=BLOCKS[n.t];
+    if(def.cont){
+      var c=document.createElement('div');c.className='cont '+def.c;c.id='ls'+n.id;
+      var hd=document.createElement('div');hd.className='hd';
+      hd.textContent=n.t==='rep'?'Wiederhole '+n.n+'×':n.t==='whl'?'Solange '+CONDS[n.c]:'Wenn '+CONDS[n.c];
+      var bd=document.createElement('div');bd.className='bd';bd.appendChild(staticList(n.body));
+      c.appendChild(hd);c.appendChild(bd);st.appendChild(c);
+    }else{var b=document.createElement('div');b.className='blk '+def.c;b.id='ls'+n.id;b.textContent=def.t;st.appendChild(b)}
+  });
+  return st;
+}
+function showLesson(key){
+  var le=LESSONS[key];if(!le)return;
+  S.seen[key]=1;save();var my=++lessonRun;
+  var lp=JSON.parse(JSON.stringify(le.prog));assignIds(lp,'z');
+  $('leT').textContent=le.title;$('leTxt').textContent=le.text;$('leImg').src='assets/tec-'+le.pose+'.webp';
+  var pb=$('leProg');pb.innerHTML='';pb.appendChild(staticList(lp));
+  var host=$('leMini');host.innerHTML='';
+  $('lesson').classList.add('on');
+  var mv=parse(le),g=mv.g,rows=g.length,cols=g[0].length;
+  var avail=Math.min(host.clientWidth||240,300),cs=Math.max(24,Math.min(44,Math.floor(avail/cols)));
+  var mini=document.createElement('div');mini.className='mini';mini.style.width=cs*cols+'px';mini.style.height=cs*rows+'px';mini.style.setProperty('--cs',cs+'px');host.appendChild(mini);
+  g.forEach(function(row,y){row.forEach(function(c,x){
+    var d=document.createElement('div');d.className='cell '+(c==='#'?'w':c==='L'?'l':'f');d.style.left=x*cs+'px';d.style.top=y*cs+'px';d.style.fontSize=cs*.55+'px';
+    if(c==='B')d.innerHTML='<span id="mb'+x+'_'+y+'">🔋</span>';
+    if(c==='L')d.innerHTML='<span class="lamp off" id="mlamp">💡</span>';
+    mini.appendChild(d)})});
+  var tok=document.createElement('div');tok.className='tok';tok.innerHTML='<i></i>';tok.style.setProperty('--cs',cs+'px');mini.appendChild(tok);
+  function mplace(s){
+    tok.style.transform='translate('+s.x*cs+'px,'+s.y*cs+'px)';tok.firstChild.style.transform='rotate('+s.d*90+'deg)';
+    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){var e=document.getElementById('mb'+x+'_'+y);if(e)e.style.visibility=s.taken&&s.taken[x+','+y]?'hidden':'visible'}
+    var l=document.getElementById('mlamp');if(l)l.classList.toggle('off',!s.lamp);
+  }
+  mplace(mv.st);
+  async function play(){
+    var r=run(le,lp),last=null;$('lePlay').disabled=true;
+    mplace(mv.st);document.querySelectorAll('#leProg .run').forEach(function(e){e.classList.remove('run')});
+    for(var i=0;i<r.trace.length;i++){
+      if(my!==lessonRun||!$('lesson').classList.contains('on'))return;
+      var t=r.trace[i];if(last){var o=document.getElementById('ls'+last);if(o)o.classList.remove('run')}
+      var e=document.getElementById('ls'+t.id);if(e)e.classList.add('run');last=t.id;mplace(t);
+      var nd=find(lp,t.id),k=nd&&nd.t;
+      if(k==='fwd')SFX.step();else if(k==='left'||k==='right')SFX.turn();else if(k==='pick'&&t.got)SFX.pick();else if(k==='press'&&t.lamp)SFX.lamp();else SFX.tick();
+      await sleep(reduced?200:560);
+    }
+    if(last){var o2=document.getElementById('ls'+last);if(o2)o2.classList.remove('run')}
+    if(r.ok)SFX.win();
+    $('lePlay').disabled=false;$('lePlay').textContent='▶ Nochmal zeigen';
+  }
+  $('lePlay').textContent='▶ Beispiel zeigen';$('lePlay').disabled=false;
+  $('lePlay').onclick=function(){ac();play()};
+  $('leOk').onclick=function(){SFX.ui();lessonRun++;$('lesson').classList.remove('on')};
+  setTimeout(function(){if(my===lessonRun)play()},700);
+}
 function setBH(){document.documentElement.style.setProperty('--bh',document.querySelector('.bar').offsetHeight+'px')}
 setBH();
 var rz;window.addEventListener('resize',function(){setBH();clearTimeout(rz);rz=setTimeout(function(){if($('lvl').classList.contains('on')&&!busy){buildGrid(LEVELS[cur])}},250)});
-window.TL={LEVELS:LEVELS,run:run,size:size,parse:parse};
+window.TL={LEVELS:LEVELS,run:run,size:size,parse:parse,LESSONS:LESSONS};
+$('snd').textContent=muted?'🔇':'🔊';
 renderHome();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
