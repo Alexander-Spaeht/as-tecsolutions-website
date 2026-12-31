@@ -187,6 +187,18 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
 .mini .cell{border-radius:4px}
 .lbtns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
 .hintbox{font-size:14px;color:#555;margin:4px 0 0}
+.en{font-weight:700;font-size:.74em;background:rgba(255,255,255,.28);border-radius:6px;padding:1px 7px;margin-left:6px;letter-spacing:.02em}
+.enline{background:#E9EEFC;color:#1E4FB0;border-radius:10px;padding:6px 10px;font-weight:700;font-size:15px;margin:0 0 10px}
+.enline:empty{display:none}
+.wd{background:#fff;border:3px solid var(--d);border-radius:16px;padding:10px 14px;margin-bottom:10px}
+.wd b{font-size:19px}.wd .e{color:#1E4FB0;font-weight:800}.wd p{margin:2px 0 0;color:#555;font-size:15px}
+.vt{display:flex;gap:6px;margin:0 0 8px}.vt button{font:inherit;font-weight:800;font-size:14px;border:3px solid var(--d);background:#fff;border-radius:12px;padding:5px 12px;cursor:pointer;min-height:40px}.vt button.on{background:var(--y,#F5A800)}
+#pap{overflow:auto}#pap svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.pn .sh{stroke:#222;stroke-width:2.5}.pn text{font:700 13px Inter,system-ui,sans-serif;fill:#1b1b1b;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.pn.run .sh{fill:#FFE066!important;stroke-width:4}.pn.bad .sh{fill:#ff9d96!important;stroke-width:4}
+.pl{fill:none;stroke:#222;stroke-width:2.4}.plt{font:800 12px Inter,system-ui,sans-serif;fill:#1E4FB0}
+.pleg{margin-top:12px;border-top:3px dashed #d5d9e0;padding-top:10px}.pleg h5{margin:0 0 6px;font-size:15px;color:#555}
+.pli{display:flex;gap:10px;align-items:center;margin:0 0 8px}#pap .pli svg{flex:none;margin:0;width:72px;height:42px}.pli p{margin:0;font-size:14.5px;line-height:1.3}.pli b{font-size:15px}.pli .e{color:#1E4FB0;font-weight:800}
 </style>
 </head>
 <body>
@@ -218,9 +230,10 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
 <main>
  <div id="home">
   <div class="hello"><img id="hImg" src="assets/tec-winkt.webp" alt="Mr. Tec"><div class="bubble" id="hTxt"></div></div>
-  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="map">🗺️ Level</button><button role="tab" aria-selected="false" data-t="album">📒 Album</button></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="map">🗺️ Level</button><button role="tab" aria-selected="false" data-t="album">📒 Album</button><button role="tab" aria-selected="false" data-t="words">📖 Wörter</button></div>
   <section id="t-map"></section>
   <section id="t-album" hidden><p style="margin-top:0">Sammle Mr.-Tec-Sticker. Jeder kostet ein paar Funken ⚡.</p><div class="album" id="album"></div></section>
+  <section id="t-words" hidden><p style="margin-top:0">So sagen Programmierer auf der ganzen Welt dazu:</p><div id="words"></div></section>
  </div>
  <div id="lvl">
   <div class="lhead"><button class="btn" id="back">← Karte</button><h2 id="lTitle"></h2><button class="tg" id="snd" aria-label="Ton an oder aus">🔊</button><button class="tg" id="tg" aria-label="Ansicht wechseln">3D</button></div>
@@ -232,7 +245,7 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
     <p class="msg" id="msg" aria-live="polite"></p>
    </div>
    <div class="rc">
-    <div class="prog"><h4>Dein Programm <span id="cnt"></span></h4><button class="btn" id="out" style="display:none;margin:0 0 8px;padding:6px 12px">↰ Aus dem Block heraus weiterbauen</button><div class="root act" id="root"></div></div>
+    <div class="prog"><div class="vt" role="tablist"><button id="vBlk" class="on" role="tab" aria-selected="true">🧩 Bausteine</button><button id="vPap" role="tab" aria-selected="false">🗺️ Ablaufplan</button></div><h4>Dein Programm <span id="cnt"></span></h4><button class="btn" id="out" style="display:none;margin:0 0 8px;padding:6px 12px">✔ Block abschließen – im Programm weiter</button><div class="root act" id="root"></div><div id="pap" hidden></div></div>
     <div class="pal" id="pal" role="group" aria-label="Bausteine"></div>
     <div class="ctl"><button class="btn g" id="go">▶ Start</button><button class="btn" id="undo">↶ Zurück</button><button class="btn" id="clr">🗑 Leeren</button></div>
    </div>
@@ -248,6 +261,7 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
 <div class="modal lesson" id="lesson" role="dialog" aria-modal="true" aria-labelledby="leT"><div class="box">
  <h2 id="leT"></h2>
  <div class="lrow"><img id="leImg" src="assets/tec-clip.webp" alt=""><div class="bubble" id="leTxt"></div></div>
+ <p class="enline" id="leEn"></p>
  <div class="lex"><div><h4 style="margin:0 0 6px;color:#555">So sieht das Programm aus</h4><div id="leProg"></div></div><div><h4 style="margin:0 0 6px;color:#555">So läuft es ab</h4><div id="leMini"></div></div></div>
  <div class="lbtns"><button class="btn" id="lePlay">▶ Beispiel zeigen</button><button class="btn g" id="leOk">Verstanden!</button></div>
 </div></div>
@@ -256,11 +270,13 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
 'use strict';
 /* ---------- Bausteine ---------- */
 var BLOCKS={
- fwd:{t:'⬆ vorwärts',c:'c-move'},left:{t:'⟲ links drehen',c:'c-move'},right:{t:'⟳ rechts drehen',c:'c-move'},
- pick:{t:'🔋 Batterie nehmen',c:'c-act'},press:{t:'💡 Lampe einschalten',c:'c-act'},
- rep:{t:'Wiederhole',c:'c-loop',cont:1},whl:{t:'Solange',c:'c-loop',cont:1},iff:{t:'Wenn',c:'c-if',cont:1}
+ fwd:{t:'⬆ vorwärts',en:'forward',c:'c-move'},left:{t:'⟲ links drehen',en:'turn left',c:'c-move'},right:{t:'⟳ rechts drehen',en:'turn right',c:'c-move'},
+ pick:{t:'🔋 Batterie nehmen',en:'pick up',c:'c-act'},press:{t:'💡 Lampe einschalten',en:'switch on',c:'c-act'},
+ rep:{t:'Wiederhole',en:'repeat',c:'c-loop',cont:1},whl:{t:'Solange',en:'while',c:'c-loop',cont:1},iff:{t:'Wenn',en:'if',c:'c-if',cont:1}
 };
 var CONDS={frei:'der Weg frei ist',batt:'hier eine Batterie liegt'};
+var CONDEN={frei:'path is free',batt:'battery here'};
+function en(k){return ' <small class="en">'+BLOCKS[k].en+'</small>'}
 var CKEYS=['frei','batt'];
 var B1=['fwd','left','right','pick','press'],B2=B1.concat('rep'),B3=B2.concat('whl'),B4=B3.concat('iff');
 var F={t:'fwd'},R={t:'right'},Lf={t:'left'},P={t:'pick'},Pr={t:'press'};
@@ -325,12 +341,12 @@ var WORLDS=[
 ];
 /* Lektionen: kurze Erklärung + Beispiel (andere Karte als im Level) */
 var LESSONS={
- basis:{title:'Dein erstes Programm',pose:'clip',text:'Ein Programm ist eine Liste von Befehlen. Ich mache sie von oben nach unten, genau in dieser Reihenfolge. Schau zu!',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]},
- pick:{title:'Batterie nehmen',pose:'idea',text:'Mit „Batterie nehmen“ sammle ich eine Batterie ein, wenn ich auf ihr stehe. Die Lampe geht nur an, wenn ich alle Batterien habe.',map:['#####','#SBL#','#####'],dir:1,prog:[F,P,F,Pr]},
- turn:{title:'Drehen',pose:'look',text:'Mit „drehen“ schaue ich in eine andere Richtung. Danach geht „vorwärts“ in diese neue Richtung weiter.',map:['####','#S.#','##.#','##L#','####'],dir:1,prog:[F,R,F,F,Pr]},
- rep:{title:'Wiederhole',pose:'think',text:'Wenn sich etwas wiederholt, nimm „Wiederhole“. Die Zahl sagt, wie oft. Alles im Block mache ich so oft.',map:['######','#S..L#','######'],dir:1,prog:[rep(3,[F]),Pr]},
- while:{title:'Solange',pose:'idea',text:'„Solange der Weg frei ist“ wiederholt, bis ich vor einer Wand stehe. Ich muss gar nicht zählen!',map:['########','#S....L#','########'],dir:1,prog:[whl([F]),Pr]},
- if:{title:'Wenn',pose:'think',text:'„Wenn“ prüft etwas. Nur wenn es stimmt, mache ich das im Block. Hier: Nur wenn eine Batterie liegt, nehme ich sie.',map:['########','#S..B.L#','########'],dir:1,prog:[whl([iff([P]),F]),Pr]}
+ basis:{en:'program = Programm · command = Befehl · sequence = Reihenfolge',title:'Dein erstes Programm',pose:'clip',text:'Ein Programm ist eine Liste von Befehlen. Ich mache sie von oben nach unten, genau in dieser Reihenfolge. Schau zu!',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]},
+ pick:{en:'pick up = aufheben, nehmen',title:'Batterie nehmen',pose:'idea',text:'Mit „Batterie nehmen“ sammle ich eine Batterie ein, wenn ich auf ihr stehe. Die Lampe geht nur an, wenn ich alle Batterien habe.',map:['#####','#SBL#','#####'],dir:1,prog:[F,P,F,Pr]},
+ turn:{en:'turn left / turn right = links / rechts drehen',title:'Drehen',pose:'look',text:'Mit „drehen“ schaue ich in eine andere Richtung. Danach geht „vorwärts“ in diese neue Richtung weiter.',map:['####','#S.#','##.#','##L#','####'],dir:1,prog:[F,R,F,F,Pr]},
+ rep:{en:'repeat = wiederholen · so ein Block heißt loop (Schleife)',title:'Wiederhole',pose:'think',text:'Wenn sich etwas wiederholt, nimm „Wiederhole“. Die Zahl sagt, wie oft. Alles im Block mache ich so oft.',map:['######','#S..L#','######'],dir:1,prog:[rep(3,[F]),Pr]},
+ while:{en:'while = solange · eine while-loop wiederholt, solange etwas stimmt',title:'Solange',pose:'idea',text:'„Solange der Weg frei ist“ wiederholt, bis ich vor einer Wand stehe. Ich muss gar nicht zählen!',map:['########','#S....L#','########'],dir:1,prog:[whl([F]),Pr]},
+ if:{en:'if = wenn · die Prüfung heißt condition (Bedingung)',title:'Wenn',pose:'think',text:'„Wenn“ prüft etwas. Nur wenn es stimmt, mache ich das im Block. Hier: Nur wenn eine Batterie liegt, nehme ich sie.',map:['########','#S..B.L#','########'],dir:1,prog:[whl([iff([P]),F]),Pr]}
 };
 function size(arr){var n=0;arr.forEach(function(s){n++;if(s.body)n+=size(s.body)});return n}
 LEVELS.forEach(function(l){l.par=size(l.sol)});
@@ -461,7 +477,9 @@ function renderHome(){
 }
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
   document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});
-  $('t-map').hidden=b.dataset.t!=='map';$('t-album').hidden=b.dataset.t!=='album'}});
+  $('t-map').hidden=b.dataset.t!=='map';$('t-album').hidden=b.dataset.t!=='album';$('t-words').hidden=b.dataset.t!=='words'}});
+var WORDS=[['Programm','program','Eine Liste von Befehlen, die der Computer der Reihe nach macht.'],['Befehl','command','Ein einzelner Schritt, zum Beispiel „vorwärts“.'],['vorwärts','forward / move','Ein Feld weitergehen.'],['links / rechts drehen','turn left / turn right','Die Blickrichtung ändern.'],['Batterie nehmen','pick up','Etwas aufheben und mitnehmen.'],['Wiederhole','repeat','Etwas mehrmals tun. Die Zahl sagt, wie oft.'],['Schleife','loop','Ein Block, der sich wiederholt. „Wiederhole“ und „Solange“ sind Schleifen.'],['Solange','while','Wiederholen, solange etwas stimmt.'],['Wenn','if','Etwas nur tun, wenn eine Bedingung stimmt.'],['Bedingung','condition','Eine Frage mit Ja oder Nein, zum Beispiel: Ist der Weg frei?'],['Fehler','bug','Ein Fehler im Programm. Einen Fehler suchen und beheben heißt debugging.']];
+(function(){var h=$('words');WORDS.forEach(function(w){var d=document.createElement('div');d.className='wd';d.innerHTML='<b>'+w[0]+'</b> <span class="e">= '+w[1]+'</span><p>'+w[2]+'</p>';h.appendChild(d)})})();
 /* ---------- Programm bearbeiten ---------- */
 var cur=0,prog=[],active=null,uid=0,busy=false,runId=0,hist=[],fails=0,hintN=0;
 function nid(){return 'n'+(++uid)}
@@ -587,7 +605,7 @@ function confetti(){
 function buildPal(lv){
   var p=$('pal');p.innerHTML='';
   lv.pal.forEach(function(k){
-    var b=document.createElement('button');b.className='blk '+BLOCKS[k].c;b.textContent=BLOCKS[k].t;
+    var b=document.createElement('button');b.className='blk '+BLOCKS[k].c;b.innerHTML=BLOCKS[k].t+en(k);b.setAttribute('aria-label',BLOCKS[k].t+', auf Englisch '+BLOCKS[k].en);
     b.onclick=function(){if(busy)return;add(k)};p.appendChild(b)});
 }
 function add(k){
@@ -603,8 +621,63 @@ function add(k){
   renderProg();
   var pr=document.querySelector('.prog');pr.scrollTop=pr.scrollHeight;
 }
+var papOn=false;try{papOn=localStorage.getItem('tl-code-pap')==='1'}catch(e){}
+var PL={fwd:'vorwärts gehen',left:'links drehen',right:'rechts drehen',pick:'Batterie nehmen',press:'Lampe einschalten'};
+var PF={fwd:'#CFE0FF',left:'#CFE0FF',right:'#CFE0FF',pick:'#CDEFD6',press:'#CDEFD6'};
+function dq(n){return n.t==='rep'?['Zähler < '+n.n+' ?']:n.c==='frei'?['Weg frei ?']:['Batterie hier ?']}
+function pext(list){var l=90,r=90;list.forEach(function(n){if(BLOCKS[n.t].cont){var b=n.body.length?pext(n.body):{l:80,r:80};var ll=Math.max(100,b.l)+(n.t==='iff'?22:24),rr=Math.max(100,b.r)+24;l=Math.max(l,ll);r=Math.max(r,rr)}});return{l:l,r:r}}
+function papSVG(){
+  var o=[];var G=26;
+  function ar(x,y1,y2){o.push('<path class="pl" d="M'+x+' '+y1+'L'+x+' '+y2+'" marker-end="url(#pa)"/>')}
+  function leaf(txt,x,y,w,fill,id,extra){o.push('<g class="pn"'+(id?' id="p'+id+'"':'')+'><rect class="sh" x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="38" rx="3" fill="'+fill+'"'+(extra||'')+'/><text x="'+x+'" y="'+(y+19)+'">'+txt+'</text></g>')}
+  function term(txt,x,y){o.push('<g class="pn"><rect class="sh" x="'+(x-60)+'" y="'+y+'" width="120" height="36" rx="18" fill="#E7E9EE"/><text x="'+x+'" y="'+(y+18)+'">'+txt+'</text></g>')}
+  function list(L,x,y){
+    if(!L.length){o.push('<g class="pn"><rect class="sh" x="'+(x-80)+'" y="'+y+'" width="160" height="34" rx="3" fill="#fff" stroke-dasharray="6 5"/><text x="'+x+'" y="'+(y+17)+'" style="font-weight:600;fill:#888">(noch leer)</text></g>');return y+34}
+    var cur=y;
+    L.forEach(function(n,i){
+      if(i>0){ar(x,cur,cur+G);cur+=G}
+      if(!BLOCKS[n.t].cont){leaf(PL[n.t],x,cur,180,PF[n.t],n.id);cur+=38;return}
+      var b=n.body.length?pext(n.body):{l:80,r:80},bl=Math.max(100,b.l),br=Math.max(100,b.r),loop=n.t!=='iff';
+      var fill=loop?'#FFD9A8':'#E3D3FF',t=dq(n);
+      o.push('<g class="pn" id="p'+n.id+'"><polygon class="sh" fill="'+fill+'" points="'+x+','+cur+' '+(x+100)+','+(cur+38)+' '+x+','+(cur+76)+' '+(x-100)+','+(cur+38)+'"/><text x="'+x+'" y="'+(cur+38)+'">'+t[0]+'</text></g>');
+      o.push('<text class="plt" x="'+(x+8)+'" y="'+(cur+76+16)+'">Ja</text><text class="plt" x="'+(x+104)+'" y="'+(cur+30)+'">Nein</text>');
+      ar(x,cur+76,cur+76+G);
+      var yb=list(n.body,x,cur+76+G),rx=x+br+24,ey=loop?yb+22+34:yb+30;
+      if(loop){var lx=x-bl-24;o.push('<path class="pl" d="M'+x+' '+yb+'L'+x+' '+(yb+22)+'L'+lx+' '+(yb+22)+'L'+lx+' '+(cur+38)+'L'+(x-100)+' '+(cur+38)+'" marker-end="url(#pa)"/>')}
+      else o.push('<path class="pl" d="M'+x+' '+yb+'L'+x+' '+ey+'"/>');
+      o.push('<path class="pl" d="M'+(x+100)+' '+(cur+38)+'L'+rx+' '+(cur+38)+'L'+rx+' '+ey+'L'+x+' '+ey+'"/>');
+      cur=ey;
+    });
+    return cur;
+  }
+  var e=pext(prog),cx=e.l+16,W=e.l+e.r+32;
+  term('Start',cx,6);ar(cx,42,42+G);
+  var yb=list(prog,cx,42+G);ar(cx,yb,yb+G);term('Ende',cx,yb+G);
+  var H=yb+G+36+8;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="Ablaufplan deines Programms"><defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>'+o.join('')+'</svg>';
+}
+function legSVG(k){
+  var m='<defs><marker id="pa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>';
+  var g={term:'<rect class="sh" x="4" y="8" width="64" height="26" rx="13" fill="#E7E9EE" stroke="#222" stroke-width="2.5"/>',
+   proc:'<rect x="4" y="8" width="64" height="26" rx="3" fill="#CFE0FF" stroke="#222" stroke-width="2.5"/>',
+   dec:'<polygon points="36,2 68,21 36,40 4,21" fill="#FFD9A8" stroke="#222" stroke-width="2.5"/>',
+   flow:'<path d="M8 21L58 21" stroke="#222" stroke-width="2.5" marker-end="url(#pa2)"/>',
+   back:'<path d="M60 8L60 34L12 34L12 18L28 18" fill="none" stroke="#222" stroke-width="2.5" marker-end="url(#pa2)"/>'}[k];
+  return '<svg width="72" height="42" viewBox="0 0 72 42" aria-hidden="true">'+m+g+'</svg>';
+}
+function legend(){
+  var it=[['term','Start / Ende','terminator','Hier fängt das Programm an und hier hört es auf.'],['proc','Befehl','process','Ein Schritt, den Mr. Tec macht, zum Beispiel „vorwärts gehen“.'],['dec','Verzweigung','decision','Eine Frage mit Ja oder Nein. Je nach Antwort geht es auf einem anderen Weg weiter.'],['flow','Pfeil','flow line','Zeigt, was als Nächstes kommt. Man liest von oben nach unten.'],['back','Pfeil zurück','loop','Geht der Pfeil nach oben zurück, wird wiederholt. So sieht man eine Schleife.']];
+  return '<div class="pleg"><h5>📖 Das bedeuten die Zeichen <span style="font-weight:600">(Programmablaufplan, englisch: flowchart)</span></h5>'+it.map(function(i){return '<div class="pli">'+legSVG(i[0])+'<p><b>'+i[1]+'</b> <span class="e">= '+i[2]+'</span><br>'+i[3]+'</p></div>'}).join('')+'</div>';
+}
+function setView(on){papOn=on;try{localStorage.setItem('tl-code-pap',on?'1':'0')}catch(e){}renderProg()}
+$('vBlk').onclick=function(){SFX.ui();setView(false)};$('vPap').onclick=function(){SFX.ui();setView(true)};
 function renderProg(){
-  $('out').style.display=active?'':'none';
+  var an=active&&find(prog,active);
+  $('out').style.display=an?'':'none';
+  if(an)$('out').textContent='✔ '+({rep:'Wiederhole',whl:'Solange',iff:'Wenn'}[an.t])+'-Block abschließen – im Programm weiter';
+  $('vBlk').classList.toggle('on',!papOn);$('vPap').classList.toggle('on',papOn);$('vBlk').setAttribute('aria-selected',String(!papOn));$('vPap').setAttribute('aria-selected',String(papOn));
+  $('pap').hidden=!papOn;$('root').style.display=papOn?'none':'';
+  if(papOn){$('out').style.display='none';$('pap').innerHTML=papSVG()+legend();$('cnt').textContent=prog.length?'('+size(prog)+' Bausteine)':'';return}
   var root=$('root');root.innerHTML='';root.className='root'+(active?'':' act');
   root.onclick=function(e){if(e.target===root){active=null;renderProg()}};
   if(!prog.length){root.innerHTML='<div class="empty">Tippe unten auf Bausteine, um dein Programm zu legen.</div>'}
@@ -618,7 +691,7 @@ function renderList(list){
     if(def.cont){
       var c=document.createElement('div');c.className='cont '+def.c+(active===n.id?' act':'');c.id='e'+n.id;
       var hd=document.createElement('div');hd.className='hd';
-      var lab=document.createElement('span');lab.textContent=def.t;hd.appendChild(lab);
+      var lab=document.createElement('span');lab.innerHTML=def.t+en(n.t);hd.appendChild(lab);
       if(n.t==='rep'){var nb=document.createElement('button');nb.textContent=n.n+'×';nb.setAttribute('aria-label','Anzahl ändern, jetzt '+n.n);
         nb.onclick=function(e){e.stopPropagation();if(busy)return;n.n=n.n>=9?2:n.n+1;SFX.tick();renderProg()};hd.appendChild(nb)}
       else{var cb=document.createElement('button');cb.textContent=CONDS[n.c];cb.setAttribute('aria-label','Bedingung ändern');
@@ -632,7 +705,7 @@ function renderList(list){
       c.appendChild(hd);c.appendChild(bd);st.appendChild(c);
     }else{
       var b=document.createElement('button');b.className='blk '+def.c;b.id='e'+n.id;
-      b.innerHTML='<span>'+def.t+'</span><span class="x">✕</span>';b.setAttribute('aria-label',def.t+' entfernen');
+      b.innerHTML='<span>'+def.t+en(n.t)+'</span><span class="x">✕</span>';b.setAttribute('aria-label',def.t+' entfernen');
       b.onclick=function(){if(busy)return;snapshotProg();removeNode(prog,n.id);if(!find(prog,active))active=null;renderProg()};
       st.appendChild(b);
     }
@@ -662,8 +735,8 @@ $('go').onclick=async function(){
   for(var i=0;i<r.trace.length;i++){
     if(my!==runId)return;
     var t=r.trace[i];
-    if(last){var o=$('e'+last);if(o)o.classList.remove('run')}
-    var e=$('e'+t.id);if(e)e.classList.add('run');last=t.id;
+    if(last){var o=$('e'+last);if(o)o.classList.remove('run');var o3=$('p'+last);if(o3)o3.classList.remove('run')}
+    var e=$('e'+t.id);if(e)e.classList.add('run');var e3=$('p'+t.id);if(e3)e3.classList.add('run');last=t.id;
     place(t);
     var nd=find(prog,t.id),k=nd&&nd.t;
     if(t.bump){SFX.bump();$('tok').classList.add('bump');await sleep(300);$('tok').classList.remove('bump')}
@@ -673,7 +746,7 @@ $('go').onclick=async function(){
     else SFX.tick();
     await sleep(reduced?150:340);
   }
-  if(last){var o2=$('e'+last);if(o2)o2.classList.remove('run')}
+  if(last){var o2=$('e'+last);if(o2)o2.classList.remove('run');var o4=$('p'+last);if(o4)o4.classList.remove('run')}
   busy=false;$('go').disabled=false;
   if(r.ok){
     say('lTxt','lImg','Die Lampe leuchtet! Das hast du programmiert!','feiert');
@@ -682,7 +755,7 @@ $('go').onclick=async function(){
     fails++;SFX.fail();
     var why={wall:'Aua, da ist eine Wand! Schau dir den roten Baustein an.',need:'Die Lampe braucht noch mehr Batterien. Hast du alle eingesammelt?',nolamp:'Hier ist keine Lampe. Ich muss erst zur Lampe gehen.',loop:'Das dauert zu lange – mein Programm hört nie auf. Schau dir die Schleife an.',end:'Mein Programm ist zu Ende, aber die Lampe ist noch aus. Was fehlt noch?'}[r.why];
     var lt=r.trace.length?r.trace[r.trace.length-1].id:null,eb=lt&&$('e'+lt);
-    if(eb&&(r.why==='wall'||r.why==='need'||r.why==='nolamp'))eb.classList.add('bad');
+    if(eb&&(r.why==='wall'||r.why==='need'||r.why==='nolamp')){eb.classList.add('bad');var pb=$('p'+lt);if(pb)pb.classList.add('bad')}
     say('lTxt','lImg',why,'think');
     $('msg').textContent=fails>=2?'Tipp: Tippe auf „💡 Tipp“, dann helfe ich dir weiter.':'Du kannst Bausteine mit Antippen entfernen, oder mit „Zurück“ den letzten Schritt rückgängig machen.';
     if(fails>=2)$('hint').classList.add('pulse');
@@ -712,10 +785,10 @@ function staticList(list){
     if(def.cont){
       var c=document.createElement('div');c.className='cont '+def.c;c.id='ls'+n.id;
       var hd=document.createElement('div');hd.className='hd';
-      hd.textContent=n.t==='rep'?'Wiederhole '+n.n+'×':n.t==='whl'?'Solange '+CONDS[n.c]:'Wenn '+CONDS[n.c];
+      hd.innerHTML=(n.t==='rep'?'Wiederhole '+n.n+'×':n.t==='whl'?'Solange '+CONDS[n.c]:'Wenn '+CONDS[n.c])+en(n.t);
       var bd=document.createElement('div');bd.className='bd';bd.appendChild(staticList(n.body));
       c.appendChild(hd);c.appendChild(bd);st.appendChild(c);
-    }else{var b=document.createElement('div');b.className='blk '+def.c;b.id='ls'+n.id;b.textContent=def.t;st.appendChild(b)}
+    }else{var b=document.createElement('div');b.className='blk '+def.c;b.id='ls'+n.id;b.innerHTML=def.t+en(n.t);st.appendChild(b)}
   });
   return st;
 }
@@ -723,7 +796,7 @@ function showLesson(key){
   var le=LESSONS[key];if(!le)return;
   S.seen[key]=1;save();var my=++lessonRun;
   var lp=JSON.parse(JSON.stringify(le.prog));assignIds(lp,'z');
-  $('leT').textContent=le.title;$('leTxt').textContent=le.text;$('leImg').src='assets/tec-'+le.pose+'.webp';
+  $('leT').textContent=le.title;$('leTxt').textContent=le.text;$('leEn').textContent=le.en?'🇬🇧 Auf Englisch: '+le.en:'';$('leImg').src='assets/tec-'+le.pose+'.webp';
   var pb=$('leProg');pb.innerHTML='';pb.appendChild(staticList(lp));
   var host=$('leMini');host.innerHTML='';
   $('lesson').classList.add('on');
