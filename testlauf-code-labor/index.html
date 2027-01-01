@@ -205,6 +205,20 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
 .code .kw{color:#FFB366}.code .fn{color:#7CC4FF}.code .cmt{color:#8FA0C8;font-weight:500}
 code.ex{background:#1E2230;color:#E6EAF5;border-radius:6px;padding:1px 6px;font:700 13px ui-monospace,Menlo,Consolas,monospace}
 .fixpap #vCode{display:none!important}
+#board{display:none;width:100%}.ardmode #board{display:block}.ardmode #grid,.ardmode #tg,.ardmode #carry{display:none}
+.brd{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}.brd text{font:700 11px Inter,system-ui,sans-serif}
+.brd .glow{opacity:0;transition:opacity .08s}.brd .led{transition:fill .08s}
+.tlb{font:700 10px Inter,system-ui,sans-serif;fill:#333}
+.lboard{max-width:300px;margin:0 auto}
+.chs .cx{display:none}.chh.ph{display:none}
+@keyframes fl{0%,60%{outline:4px solid #1a7f43;outline-offset:3px}100%{outline:4px solid transparent}}
+.gp.flash{animation:fl 1.6s}.pn.flash .sh{animation:fl 1.6s}
+@media (max-width:759px){
+ .chh.ph{display:block;flex-basis:100%}
+ .chs.sheet{position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:40;background:#fff;border:3px solid var(--d);border-radius:16px;padding:8px 10px 10px;box-shadow:0 -6px 18px rgba(0,0,0,.28);max-height:38vh;overflow:auto;margin:0}
+ .chs.sheet .cx{display:block;position:absolute;right:8px;top:6px;font:inherit;font-weight:800;border:2px solid var(--d);background:#fff;border-radius:10px;min-width:40px;min-height:36px}
+ .chs.sheet .chh{margin:0 44px 2px 0}
+}
 .pn.ed{cursor:pointer}.pn.ed .sh{stroke-dasharray:7 4}.pn.sel .sh{stroke:#1E4FB0;stroke-width:5;stroke-dasharray:none}
 .fixmode #pal,.fixmode #undo,.fixmode #clr,.fixmode #vBlk,.fixmode #out{display:none!important}
 .gp{font:inherit;background:#3B4466;color:#fff;border:2px dashed #FFD24D;border-radius:8px;padding:0 7px;cursor:pointer;min-height:28px}
@@ -258,7 +272,7 @@ code.ex{background:#1E2230;color:#E6EAF5;border-radius:6px;padding:1px 6px;font:
    <div class="lc">
     <div class="hello"><img id="lImg" src="assets/tec-clip.webp" alt="Mr. Tec"><div class="bubble" id="lTxt"></div></div>
     <div class="helprow"><button id="hint">💡 Tipp</button><button id="lessonBtn">📘 Erklärung</button></div>
-    <div class="simbox"><div class="stage"><div class="grid" id="grid"></div></div><p class="carry" id="carry" aria-live="polite"></p></div>
+    <div class="simbox"><div class="stage"><div class="grid" id="grid"></div><div id="board"></div></div><p class="carry" id="carry" aria-live="polite"></p></div>
     <p class="msg" id="msg" aria-live="polite"></p>
    </div>
    <div class="rc">
@@ -289,7 +303,8 @@ code.ex{background:#1E2230;color:#E6EAF5;border-radius:6px;padding:1px 6px;font:
 var BLOCKS={
  fwd:{t:'⬆ vorwärts',en:'forward',c:'c-move'},left:{t:'⟲ links drehen',en:'turn left',c:'c-move'},right:{t:'⟳ rechts drehen',en:'turn right',c:'c-move'},
  pick:{t:'🔋 Batterie nehmen',en:'pick up',c:'c-act'},press:{t:'💡 Lampe einschalten',en:'switch on',c:'c-act'},
- rep:{t:'Wiederhole',en:'repeat',c:'c-loop',cont:1},whl:{t:'Solange',en:'while',c:'c-loop',cont:1},iff:{t:'Wenn',en:'if',c:'c-if',cont:1},gap:{t:'❓ Lücke',en:'gap',c:'c-act'}
+ rep:{t:'Wiederhole',en:'repeat',c:'c-loop',cont:1},whl:{t:'Solange',en:'while',c:'c-loop',cont:1},iff:{t:'Wenn',en:'if',c:'c-if',cont:1},gap:{t:'❓ Lücke',en:'gap',c:'c-act'},
+ dw:{t:'💡 LED schalten',en:'digitalWrite',c:'c-act'},dl:{t:'⏱ warten',en:'delay',c:'c-act'}
 };
 var CONDS={frei:'der Weg frei ist',batt:'hier eine Batterie liegt'};
 var CONDEN={frei:'path is free',batt:'battery here'};
@@ -301,6 +316,13 @@ function rep(n,b){return {t:'rep',n:n,body:b}}
 function whl(b){return {t:'whl',c:'frei',body:b}}
 function iff(b){return {t:'iff',c:'batt',body:b}}
 /* Level: map (# Wand, . Boden, S Start, B Batterie, L Lampe), dir 0=N 1=O 2=S 3=W */
+function Dw(v){return {t:'dw',v:v}}
+function Gv(){return {t:'dw',v:null,ed:'v'}}
+function Dl(ms){return {t:'dl',ms:ms}}
+function Gm(){return {t:'dl',ms:null,ed:'ms'}}
+function If(c,b){return {t:'iff',c:c,body:b}}
+function pat(list,D){var sg=[],t=0;while(t<D){for(var i=0;i<list.length&&t<D;i++){sg.push([t,Math.min(D,t+list[i][0]),list[i][1]]);t+=list[i][0]}}return sg}
+function AX(id,title,intro,ard,kind,ms,ns,pre,sol,hints,lesson){var l=FX(id,6,title,intro,['###'],kind,ns,pre,sol,hints,lesson);l.ard=ard;l.fix.ms=ms;l.fix.conds=['down','up'];return l}
 function Gp(){return {t:'gap',ed:'cmd'}}
 function Gn(b){return {t:'rep',n:null,ed:'n',body:b}}
 function Gc(t,b){return {t:t,c:null,ed:'c',body:b}}
@@ -380,7 +402,28 @@ var LEVELS=[
   ['Ich bewege mich kein Stück. Die Schleife startet nicht.','Schau die Frage bei „while“ an: Wann soll ich laufen?','Ich will laufen, solange der Weg frei ist. Wähle bei while „wegFrei()“.']),
  FX('b4',5,'Meisterdetektiv','Ein langes Programm mit einem Fehler. Lies es Zeile für Zeile und denke den Weg mit!',
   ['########','#S.B.B.#','######.#','#L.B...#','########'],'bug',range(1,9),[whl([iff([P]),F]),R,whl([F]),Lf,whl([iff([P]),F]),Pr],[whl([iff([P]),F]),R,whl([F]),R,whl([iff([P]),F]),Pr],
-  ['Geh den Weg mit dem Finger nach: Gang, Ecke, Gang nach unten, Ecke, Gang zurück.','Die erste Ecke stimmt. Schau dir die zweite Drehung an.','Nach unten schauend muss ich nach rechts drehen, um nach links zu laufen.'],'bug')
+  ['Geh den Weg mit dem Finger nach: Gang, Ecke, Gang nach unten, Ecke, Gang zurück.','Die erste Ecke stimmt. Schau dir die zweite Drehung an.','Nach unten schauend muss ich nach rechts drehen, um nach links zu laufen.'],'bug'),
+ AX('a1','LED an','Das ist ein echtes Mikrocontroller-Brett, vereinfacht gezeichnet. Im Code fehlt ein Wort. Die LED soll leuchten!',
+  {D:2000,goal:pat([[2000,1]],2000)},'gap',[],[2],[Gv()],[Dw('HIGH')],
+  ['Schau auf die gelbe Ziel-Zeile unter dem Brett. Ist die LED an oder aus?','Die LED soll die ganze Zeit leuchten. Welches Wort schaltet sie an?','HIGH heißt „Strom an“.'],'ard'),
+ AX('a2','Blinken','Jetzt blinkt die LED. Die Ziel-Zeile zeigt den Takt. Ein ms ist eine Tausendstel Sekunde.',
+  {D:6000,goal:pat([[1000,1],[1000,0]],6000)},'gap',[250,500,1000,2000],[2],[Dw('HIGH'),Gm(),Dw('LOW'),Gm()],[Dw('HIGH'),Dl(1000),Dw('LOW'),Dl(1000)],
+  ['Wie lange leuchtet die LED laut Ziel-Zeile?','Eine Sekunde sind 1000 ms.','Beide Pausen sind 1000 ms lang.'],'delay'),
+ AX('a3','Zu langsam','Die LED soll schneller blinken, aber sie blinkt im falschen Takt. Such den Bug im Code!',
+  {D:4000,goal:pat([[500,1],[500,0]],4000)},'bug',[250,500,1000,2000],[2],[Dw('HIGH'),Dl(500),Dw('LOW'),Dl(1000)],[Dw('HIGH'),Dl(500),Dw('LOW'),Dl(500)],
+  ['Vergleiche die Pausen im Code mit der gelben Ziel-Zeile.','Die LED soll gleich lange an und aus sein.','Die zweite Pause ist zu lang. Ändere sie auf 500.'],'bug'),
+ AX('a4','Dreimal blinken','Die LED soll dreimal schnell blinken und dann länger Pause machen. Das passiert in loop() immer wieder.',
+  {D:6600,goal:pat([[300,1],[300,0],[300,1],[300,0],[300,1],[1800,0]],6600)},'gap',[300,500,1500,3000],[2,3,4,5],
+  [Gn([Dw('HIGH'),Dl(300),Dw('LOW'),Dl(300)]),Gm()],[rep(3,[Dw('HIGH'),Dl(300),Dw('LOW'),Dl(300)]),Dl(1500)],
+  ['Zähle, wie oft die LED in der Ziel-Zeile hintereinander leuchtet.','Dreimal blinken heißt: Die Schleife läuft 3 Mal. Dann kommt die Pause.','Die Zahl ist 3. Die Pause danach ist 1500 ms, weil noch 300 ms vom letzten Aus dazukommen.'],'ard'),
+ AX('a5','Der Taster','Jetzt ist ein Taster dabei! Die LED soll leuchten, solange der Taster gedrückt ist. Die erste Prüfung ist schon fertig.',
+  {D:5500,btn:[[0,0],[1000,1],[2500,0],[3500,1],[4500,0]],goal:'btn'},'gap',[],[2],
+  [If('down',[Dw('HIGH')]),{t:'iff',c:null,ed:'c',body:[Gv()]}],[If('down',[Dw('HIGH')]),If('up',[Dw('LOW')])],
+  ['Schau dir die erste Prüfung an. Die zweite soll das Gegenteil tun.','Wenn der Taster nicht gedrückt ist, soll die LED aus sein.','Wähle „Taster los“, also digitalRead(TASTER) == LOW, und LOW.'],'btn'),
+ AX('a6','Der Taster-Bug','Der Taster ist gedrückt, aber die LED geht nicht an. Lies beide Prüfungen genau!',
+  {D:5500,btn:[[0,0],[1000,1],[2500,0],[3500,1],[4500,0]],goal:'btn'},'bug',[],[2],
+  [If('down',[Dw('HIGH')]),If('down',[Dw('LOW')])],[If('down',[Dw('HIGH')]),If('up',[Dw('LOW')])],
+  ['Beide Prüfungen fragen dasselbe. Was passiert, wenn der Taster gedrückt ist?','Die LED wird erst an- und gleich wieder ausgeschaltet.','Die zweite Prüfung muss fragen: Taster los (LOW).'],'bug')
 ];
 var OLDIDS=['l1','l2','l3','l4','l5','l6','l7','l8','l9','l10','l11','l12'];
 var WORLDS=[
@@ -388,7 +431,8 @@ var WORLDS=[
  {w:2,name:'Welt 2: Wiederholen',desc:'Muster erkennen und kürzer schreiben.'},
  {w:3,name:'Welt 3: Solange',desc:'Schleifen, die von allein aufhören.'},
  {w:4,name:'Welt 4: Wenn-Dann',desc:'Entscheidungen im Programm.'},
- {w:5,name:'Welt 5: Code-Detektiv',desc:'Lücken im Code füllen und Fehler (Bugs) finden.'}
+ {w:5,name:'Welt 5: Code-Detektiv',desc:'Lücken im Code füllen und Fehler (Bugs) finden.'},
+ {w:6,name:'Welt 6: Arduino-Werkstatt',desc:'Für Profis: Eine LED und ein Taster auf einem echten Brett steuern.'}
 ];
 /* Lektionen: kurze Erklärung + Beispiel (andere Karte als im Level) */
 var LESSONS={
@@ -400,6 +444,9 @@ var LESSONS={
  if:{en:'if = wenn · die Prüfung heißt condition (Bedingung)',title:'Wenn',pose:'think',text:'„Wenn“ prüft etwas. Nur wenn es stimmt, mache ich das im Block. Hier: Nur wenn eine Batterie liegt, nehme ich sie.',map:['########','#S..B.L#','########'],dir:1,prog:[whl([iff([P]),F]),Pr]},
  papw:{en:'flowchart = Ablaufplan · process = Befehl · decision = Verzweigung',title:'Im Ablaufplan arbeiten',pose:'clip',text:'Jetzt baust du direkt im Ablaufplan. Die gelben Formen sind noch leer. Tippe darauf und wähle aus. Ein Rechteck ist ein Befehl, eine Raute ist eine Frage mit Ja oder Nein.',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]},
  gap:{en:'gap = Lücke · option = Auswahl',title:'Lücken im Code',pose:'laptop',text:'Jetzt lesen wir Code! Manchmal fehlt ein Stück. Tippe auf die gelbe Lücke und such das richtige Stück aus. Hier fehlt zum Beispiel die Zahl: Wie oft muss ich gehen?',map:['######','#S..L#','######'],dir:1,prog:[rep(3,[F]),Pr]},
+ ard:{en:'LED = Leuchtdiode · pin = Anschluss · HIGH = an · LOW = aus',title:'Die LED am Brett',pose:'platine',text:'Auf dem Brett hängt eine LED an Pin 13. Mit digitalWrite(LED, HIGH) gebe ich Strom drauf, dann leuchtet sie. Mit LOW ist der Strom aus. Die Programme für so ein Brett heißen Sketch.',ard:{D:3000,goal:pat([[1500,1],[1500,0]],3000)},map:['#'],dir:0,prog:[Dw('HIGH'),Dl(1500),Dw('LOW'),Dl(1500)]},
+ delay:{en:'delay = Verzögerung, Pause · ms = milliseconds (Millisekunden)',title:'Warten mit delay',pose:'think',text:'Ohne Pause wäre alles viel zu schnell. delay(1000) heißt: 1000 Millisekunden warten, das ist 1 Sekunde. Danach macht das Programm weiter. loop() fängt am Ende wieder von vorn an.',ard:{D:4000,goal:pat([[1000,1],[1000,0]],4000)},map:['#'],dir:0,prog:[Dw('HIGH'),Dl(1000),Dw('LOW'),Dl(1000)]},
+ btn:{en:'button = Taster · digitalRead = einen Eingang lesen · input = Eingang',title:'Der Taster',pose:'platine',text:'Der Taster ist ein Eingang. Mit digitalRead lese ich, ob er gedrückt ist. Mit if frage ich das in jedem Durchlauf von loop() ab. Gedrückt heißt HIGH, nicht gedrückt LOW.',ard:{D:3000,btn:[[0,0],[800,1],[2000,0]],goal:'btn'},map:['#'],dir:0,prog:[If('down',[Dw('HIGH')]),If('up',[Dw('LOW')])]},
  bug:{en:'bug = Fehler im Programm · debugging = Fehler suchen und beheben',title:'Der Bug',pose:'lupe',text:'Ein Fehler im Programm heißt Bug, das ist englisch für Käfer. Starte das Programm und schau, wo ich stolpere. Die Zeile leuchtet rot. Der Fehler steckt dort oder kurz davor. Tippe auf die Stelle und ändere sie.',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]}
 };
 function size(arr){var n=0;arr.forEach(function(s){n++;if(s.body)n+=size(s.body)});return n}
@@ -411,7 +458,32 @@ function parse(lv){
   g.forEach(function(row,y){row.forEach(function(c,x){if(c==='S'){st.x=x;st.y=y;row[x]='.'}if(c==='B')st.total++;})});
   return {g:g,st:st};
 }
-function run(lv,prog){
+function ledAt(ev,t){var v=0;for(var i=0;i<ev.length;i++){if(ev[i].t<=t)v=ev[i].led;else break}return v}
+function btnAt(b,t){var v=0;(b||[]).forEach(function(x){if(x[0]<=t)v=x[1]});return v}
+function goalAt(A,t){if(A.goal==='btn')return btnAt(A.btn,t);for(var i=0;i<A.goal.length;i++)if(t>=A.goal[i][0]&&t<A.goal[i][1])return A.goal[i][2];return 0}
+function run(lv,prog){return lv.ard?runA(lv,prog):runG(lv,prog)}
+function runA(lv,prog){
+  var A=lv.ard,t=0,led=0,ev=[{t:0,led:0}],trace=[],steps=0,res={ok:false,why:''};
+  function snap(id,x){var c={id:id,t:t,led:led};if(x)for(var k in x)c[k]=x[k];trace.push(c)}
+  function exec(list){
+    for(var i=0;i<list.length;i++){
+      var n=list[i];if(t>=A.D)return false;if(++steps>8000){res.why='loop';return false}
+      if(n.t==='dw'){led=n.v==='HIGH'?1:0;ev.push({t:t,led:led});snap(n.id)}
+      else if(n.t==='dl'){snap(n.id,{dl:n.ms});t+=n.ms}
+      else if(n.t==='rep'){for(var k=0;k<n.n;k++){snap(n.id,{chk:1,yes:1,k:k});if(!exec(n.body))return false}snap(n.id,{chk:1,yes:0,k:n.n})}
+      else if(n.t==='iff'){var c=btnAt(A.btn,t)===(n.c==='down'?1:0);snap(n.id,{chk:1,yes:c?1:0});if(c&&!exec(n.body))return false}
+    }
+    return true;
+  }
+  while(t<A.D&&!res.why){var b=t;if(!exec(prog))break;if(t===b)t+=10}
+  var mis=null;
+  for(var s=25;s<A.D;s+=50){var w=goalAt(A,s),g=ledAt(ev,s);if(w!==g){mis={t:s,want:w,got:g};break}}
+  if(!mis&&!res.why)res.ok=true;else if(!res.why)res.why='led';
+  res.mis=mis;res.ev=ev;res.trace=trace;res.blocks=size(prog);
+  if(mis){for(var j=trace.length-1;j>=0;j--){var tt=trace[j];if(tt.t<=mis.t&&!tt.chk){var nn=find(prog,tt.id);if(nn&&(nn.t==='dw'||nn.t==='dl')){res.badId=tt.id;break}}}}
+  return res;
+}
+function runG(lv,prog){
   var PP=parse(lv),g=PP.g,s=PP.st,trace=[],steps=0,res={ok:false,why:''};
   function cell(x,y){return (g[y]&&g[y][x])||'#'}
   function snap(id,extra){var c={id:id,x:s.x,y:s.y,d:s.d,carry:s.carry,taken:Object.assign({},s.taken),lamp:s.lamp};if(extra)for(var k in extra)c[k]=extra[k];trace.push(c)}
@@ -516,7 +588,7 @@ function renderHome(){
     d.appendChild(row);m.appendChild(d);
   });
   var soon=document.createElement('div');soon.className='world soon';
-  soon.innerHTML='<h3>🔒 Welt 6 bis ∞: Meisterprogrammierer</h3><p>Funktionen, Variablen und große Programme. Kommt bald – bis Level 1050!</p>';
+  soon.innerHTML='<h3>🔒 Welt 7 bis ∞: Meisterprogrammierer</h3><p>Funktionen, Variablen und große Programme. Kommt bald – bis Level 1050!</p>';
   m.appendChild(soon);
   var al=$('album');al.innerHTML='';
   Object.keys(POSES).forEach(function(k){
@@ -541,18 +613,18 @@ function find(list,id){for(var i=0;i<list.length;i++){var n=list[i];if(n.id===id
 function removeNode(list,id){for(var i=0;i<list.length;i++){if(list[i].id===id){list.splice(i,1);return true}if(list[i].body&&removeNode(list[i].body,id))return true}return false}
 function parentOf(list,id,par){for(var i=0;i<list.length;i++){if(list[i].id===id)return par||null;if(list[i].body){var r=parentOf(list[i].body,id,list[i].id);if(r!==undefined)return r}}return undefined}
 function snapshotProg(){hist.push(JSON.stringify(prog))}
-function markAll(list){list.forEach(function(n){n.ed=!BLOCKS[n.t].cont?'cmd':n.t==='rep'?'n':'c';if(n.body)markAll(n.body)})}
+function markAll(list){list.forEach(function(n){n.ed=n.t==='dw'?'v':n.t==='dl'?'ms':!BLOCKS[n.t].cont?'cmd':n.t==='rep'?'n':'c';if(n.body)markAll(n.body)})}
 function openLevel(i){
   cur=i;view='blk';prog=[];active=null;hist=[];busy=false;fails=0;hintN=0;selChip=null;
-  var fx=LEVELS[i].fix;document.body.classList.toggle('fixmode',!!fx);$('go').textContent=fx?'▶ Testen':'▶ Start';
+  var fx=LEVELS[i].fix;document.body.classList.toggle('fixmode',!!fx);document.body.classList.toggle('ardmode',!!LEVELS[i].ard);$('go').textContent=fx?'▶ Testen':'▶ Start';
   if(fx){prog=JSON.parse(JSON.stringify(fx.pre));assignIds(prog,'f');if(fx.all)markAll(prog);view=fx.kind==='pap'?'pap':'code'}
   document.body.classList.toggle('fixpap',!!fx&&fx.kind==='pap');
   $('home').style.display='none';$('lvl').classList.add('on');document.querySelector('main').classList.add('wide');
   var lv=LEVELS[i];$('lTitle').textContent='Level '+(i+1)+' · '+lv.title;
-  say('lTxt','lImg',lv.intro,lv.fix?(lv.fix.kind==='bug'?'lupe':'laptop'):'clip');$('msg').textContent='';
+  say('lTxt','lImg',lv.intro,lv.fix?(lv.fix.kind==='bug'?'lupe':lv.ard?'platine':'laptop'):'clip');$('msg').textContent='';
   $('hint').classList.remove('pulse');$('hint').textContent='💡 Tipp';
   $('lessonBtn').style.display=lv.lesson?'':'none';
-  buildGrid(lv);buildPal(lv);renderProg();window.scrollTo(0,0);
+  if(lv.ard)buildBoard(lv);else buildGrid(lv);buildPal(lv);renderProg();window.scrollTo(0,0);
   if(lv.lesson&&!S.seen[lv.lesson]){showLesson(lv.lesson)}
 }
 /* ---------- 3D-Welt ---------- */
@@ -683,8 +755,10 @@ var TEMPO=.5;
 function clearPap(){document.querySelectorAll('#pap .run,#pap .hit,#pap .bad').forEach(function(e){e.classList.remove('run');e.classList.remove('hit')})}
 var view='blk';try{var vv=localStorage.getItem('tl-code-view');if(vv==='pap'||vv==='code')view=vv}catch(e){}
 var PL={gap:'❓ Lücke',fwd:'vorwärts gehen',left:'links drehen',right:'rechts drehen',pick:'Batterie nehmen',press:'Lampe einschalten'};
+function plab(n){if(n.t==='dw')return n.v==null?'❓ LED ?':'LED '+(n.v==='HIGH'?'an (HIGH)':'aus (LOW)');if(n.t==='dl')return n.ms==null?'❓ warten ?':'warten '+n.ms+' ms';return PL[n.t]}
+function pfill(n){if((n.t==='dw'&&n.v==null)||(n.t==='dl'&&n.ms==null))return '#FFF3B0';return n.t==='dw'?'#CDEFD6':n.t==='dl'?'#CFE0FF':PF[n.t]}
 var PF={gap:'#FFF3B0',fwd:'#CFE0FF',left:'#CFE0FF',right:'#CFE0FF',pick:'#CDEFD6',press:'#CDEFD6'};
-function dq(n){return n.t==='rep'?['Zähler < '+(n.n==null?'?':n.n)+' ?']:n.c==='frei'?['Weg frei ?']:n.c==='batt'?['Batterie hier ?']:['? ?']}
+function dq(n){if(n.c==='down')return ['Taster gedrückt ?'];if(n.c==='up')return ['Taster los ?'];return n.t==='rep'?['Zähler < '+(n.n==null?'?':n.n)+' ?']:n.c==='frei'?['Weg frei ?']:n.c==='batt'?['Batterie hier ?']:['? ?']}
 function pext(list){var l=90,r=90;list.forEach(function(n){if(BLOCKS[n.t].cont){var b=n.body.length?pext(n.body):{l:80,r:80};var ll=Math.max(100,b.l)+(n.t==='iff'?22:24),rr=Math.max(100,b.r)+24;l=Math.max(l,ll);r=Math.max(r,rr)}});return{l:l,r:r}}
 var papZoom=(function(){var z=parseFloat(localStorage.getItem('tl-code-pz'));return z>=.5&&z<=1.3?z:(window.innerWidth<760?.75:1)})();
 function papSVG(){
@@ -698,7 +772,7 @@ function papSVG(){
     var cur=y;
     L.forEach(function(n,i){
       if(i>0){ar(x,cur,cur+G);cur+=G}
-      if(!BLOCKS[n.t].cont){leaf(PL[n.t],x,cur,180,PF[n.t],n.id,'',n);cur+=38;return}
+      if(!BLOCKS[n.t].cont){leaf(plab(n),x,cur,190,pfill(n),n.id,'',n);cur+=38;return}
       var b=n.body.length?pext(n.body):{l:80,r:80},bl=Math.max(100,b.l),br=Math.max(100,b.r),loop=n.t!=='iff';
       var fill=(n.c==null&&n.t!=='rep')||(n.t==='rep'&&n.n==null)?'#FFF3B0':loop?'#FFD9A8':'#E3D3FF',t=dq(n);
       o.push('<g'+pc(n)+' id="p'+n.id+'"><polygon class="sh" fill="'+fill+'" points="'+x+','+cur+' '+(x+100)+','+(cur+38)+' '+x+','+(cur+76)+' '+(x-100)+','+(cur+38)+'"/><text x="'+x+'" y="'+(cur+38)+'">'+t[0]+'</text></g>');
@@ -734,20 +808,31 @@ function legend(){
 var CFN={fwd:'vorwaerts',left:'linksDrehen',right:'rechtsDrehen',pick:'batterieNehmen',press:'lampeEinschalten',gap:'______'};
 var CC={fwd:'ein Feld gehen',left:'nach links drehen',right:'nach rechts drehen',pick:'Batterie aufheben',press:'Lampe anschalten',gap:'hier fehlt etwas'};
 var selChip=null;
-function hasGap(list){return list.some(function(n){return n.t==='gap'||(n.ed==='n'&&n.n==null)||(n.ed==='c'&&n.c==null)||(n.body&&hasGap(n.body))})}
+function hasGap(list){return list.some(function(n){return n.t==='gap'||(n.ed==='n'&&n.n==null)||(n.ed==='c'&&n.c==null)||(n.ed==='v'&&n.v==null)||(n.ed==='ms'&&n.ms==null)||(n.body&&hasGap(n.body))})}
 function chip(n,txt,isGap){return '<button class="gp'+(isGap?' gap':'')+(selChip===n.id?' sel':'')+'" data-id="'+n.id+'" aria-label="Im Code ändern: '+txt.replace(/<[^>]+>/g,'')+'">'+txt+'</button>'}
 function codeHTML(){
-  var L=[],I=0,fx=!!LEVELS[cur].fix;
+  var L=[],I=0,fx=!!LEVELS[cur].fix,ard=!!LEVELS[cur].ard;
   function ln(t,id,cm,ind){L.push('<div class="cl"'+(id?' id="c'+id+'"':'')+'><span class="no">'+(L.length+1)+'</span><span class="cd">'+'&nbsp;&nbsp;'.repeat(ind)+t+(cm?' <span class="cmt">// '+cm+'</span>':'')+'</span></div>')}
   function kw(x){return '<span class="kw">'+x+'</span>'}
-  function cnd(n){var t=n.c==null?'______()':n.c==='frei'?'wegFrei()':'batterieHier()';return fx&&n.ed==='c'?chip(n,t,n.c==null):'<span class="fn">'+t+'</span>'}
-  function ccm(n){return n.c==null?'hier fehlt etwas':(n.t==='whl'?'solange ':'wenn ')+(n.c==='frei'?'der Weg frei ist':'hier eine Batterie liegt')}
+  function cnd(n){if(ard){var ta=n.c==null?'______':n.c==='down'?'digitalRead(TASTER) == HIGH':'digitalRead(TASTER) == LOW';return fx&&n.ed==='c'?chip(n,ta,n.c==null):'<span class="fn">'+ta+'</span>'}var t=n.c==null?'______()':n.c==='frei'?'wegFrei()':'batterieHier()';return fx&&n.ed==='c'?chip(n,t,n.c==null):'<span class="fn">'+t+'</span>'}
+  function ccm(n){if(ard&&n.c!=null)return n.c==='down'?'wenn der Taster gedrückt ist':'wenn der Taster nicht gedrückt ist';return n.c==null?'hier fehlt etwas':(n.t==='whl'?'solange ':'wenn ')+(n.c==='frei'?'der Weg frei ist':'hier eine Batterie liegt')}
   function body(list,ind){list.forEach(function(n){
+    if(n.t==='dw'){var vt=n.v==null?'______':n.v;ln('<span class="fn">digitalWrite</span>(LED, '+(fx&&n.ed==='v'?chip(n,vt,n.v==null):kw(vt))+');',n.id,n.v==null?'hier fehlt etwas':n.v==='HIGH'?'LED an':'LED aus',ind);return}
+    if(n.t==='dl'){var mt=n.ms==null?'____':String(n.ms);ln('<span class="fn">delay</span>('+(fx&&n.ed==='ms'?chip(n,mt,n.ms==null):mt)+');',n.id,n.ms==null?'hier fehlt etwas':n.ms+' Millisekunden warten',ind);return}
     if(!BLOCKS[n.t].cont){var nm=CFN[n.t]+'()',call=fx&&n.ed==='cmd'?chip(n,nm,n.t==='gap'):'<span class="fn">'+CFN[n.t]+'</span>()';ln(call+';',n.id,CC[n.t],ind);return}
     if(n.t==='rep'){I++;var v=I>1?'j':'i',nn=fx&&n.ed==='n'?chip(n,n.n==null?'__':String(n.n),n.n==null):String(n.n);ln(kw('for')+' ('+kw('int')+' '+v+' = 0; '+v+' &lt; '+nn+'; '+v+'++) {',n.id,n.n==null?'hier fehlt etwas':n.n+' Mal wiederholen',ind)}
     else ln(kw(n.t==='whl'?'while':'if')+' ('+cnd(n)+') {',n.id,ccm(n),ind);
     body(n.body,ind+1);if(n.t==='rep')I--;ln('}',null,'',ind);
   })}
+  if(ard){
+    var hb=!!LEVELS[cur].ard.btn;
+    ln(kw('int')+' LED = 13;',null,'die LED hängt an Pin 13',0);if(hb)ln(kw('int')+' TASTER = 2;',null,'der Taster hängt an Pin 2',0);ln('',null,'',0);
+    ln(kw('void')+' <span class="fn">setup</span>() {',null,'läuft einmal',0);ln('<span class="fn">pinMode</span>(LED, OUTPUT);',null,'Pin 13 ist ein Ausgang',1);if(hb)ln('<span class="fn">pinMode</span>(TASTER, INPUT);',null,'Pin 2 ist ein Eingang',1);ln('}',null,'',0);ln('',null,'',0);
+    ln(kw('void')+' <span class="fn">loop</span>() {',null,'läuft immer wieder',0);
+    if(prog.length)body(prog,1);else ln('<span class="cmt">// hier kommt dein Programm hin</span>',null,'',1);
+    ln('}',null,'',0);
+    return '<div class="code" role="region" aria-label="Code deines Programms">'+L.join('')+'</div>';
+  }
   ln(kw('void')+' <span class="fn">setup</span>() {',null,'läuft einmal',0);
   if(prog.length)body(prog,1);else ln('<span class="cmt">// hier kommt dein Programm hin</span>',null,'',1);
   ln('}',null,'',0);ln('',null,'',0);
@@ -759,24 +844,35 @@ function chooserHTML(){
   var n=selChip&&find(prog,selChip);
   if(!n)return '<div class="chs"><p class="chh">👆 Tippe im Code auf '+(lv.fix.kind==='pap'?'eine <b>gelbe Form</b> im Plan':lv.fix.kind==='gap'?'eine <b>gelbe Lücke</b>':'eine <b>gestrichelte Stelle</b>')+', um sie zu ändern.</p></div>';
   var o=[];
-  if(n.ed==='cmd')lv.fix.cmds.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+BLOCKS[k].t+en(k)+'</button>')});
+  if(n.ed==='v'){['HIGH','LOW'].forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+k+' <small class="en">'+(k==='HIGH'?'Strom an':'Strom aus')+'</small></button>')})}
+  else if(n.ed==='ms')lv.fix.ms.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+k+' ms</button>')});
+  else if(lv.ard&&n.ed==='c')lv.fix.conds.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+(view==='pap'?(k==='down'?'Taster gedrückt ?':'Taster los ?'):(k==='down'?'digitalRead(TASTER) == HIGH':'digitalRead(TASTER) == LOW'))+' <small class="en">'+(k==='down'?'button pressed':'button released')+'</small></button>')});
+  else if(n.ed==='cmd')lv.fix.cmds.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+BLOCKS[k].t+en(k)+'</button>')});
   else if(n.ed==='n')lv.fix.ns.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+k+'</button>')});
   else CKEYS.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+(lv.fix.kind==='pap'?(k==='frei'?'Weg frei ?':'Batterie hier ?'):(k==='frei'?'wegFrei()':'batterieHier()'))+' <small class="en">'+CONDEN[k]+'</small></button>')});
-  return '<div class="chs"><p class="chh">Wähle das Richtige:</p>'+o.join('')+'</div>';
+  return '<p class="chh ph">👆 Wähle unten das Richtige aus.</p><div class="chs sheet"><button class="cx" aria-label="Auswahl schließen">✕</button><p class="chh">Wähle das Richtige:</p>'+o.join('')+'</div>';
+}
+function revealSel(){
+  if(window.innerWidth>=760||!selChip)return;
+  var el=document.querySelector('#pap .gp.sel,#pap .pn.sel'),sh=document.querySelector('.chs.sheet'),sb=document.querySelector('.simbox');if(!el||!sh)return;
+  var r=el.getBoundingClientRect(),top=(sb?sb.getBoundingClientRect().bottom:60)+10,bot=sh.getBoundingClientRect().top-10;
+  if(r.top<top||r.bottom>bot)window.scrollBy(0,r.top-(top+bot)/2+r.height/2);
 }
 $('pap').addEventListener('click',function(e){
   if(busy)return;var zb=e.target.closest('.pzb');
   if(zb){papZoom=Math.max(.5,Math.min(1.3,Math.round((papZoom+parseFloat(zb.dataset.d))*100)/100));try{localStorage.setItem('tl-code-pz',String(papZoom))}catch(x){}SFX.ui();renderProg();return}
+  if(e.target.closest('.cx')){selChip=null;SFX.ui();renderProg();return}
   var g=e.target.closest('.gp');
-  if(g){selChip=selChip===g.dataset.id?null:g.dataset.id;SFX.ui();renderProg();return}
+  if(g){selChip=selChip===g.dataset.id?null:g.dataset.id;SFX.ui();renderProg();revealSel();return}
   var pn=e.target.closest('.pn.ed');
-  if(pn){selChip=selChip===pn.dataset.id?null:pn.dataset.id;SFX.ui();renderProg();return}
+  if(pn){selChip=selChip===pn.dataset.id?null:pn.dataset.id;SFX.ui();renderProg();revealSel();return}
   var o=e.target.closest('.opt');
   if(o&&selChip){var n=find(prog,selChip);if(!n)return;var v=o.dataset.v;
-    if(n.ed==='cmd')n.t=v;else if(n.ed==='n')n.n=+v;else n.c=v;
-    selChip=null;SFX.tick();renderProg();resetStage()}
+    if(n.ed==='cmd')n.t=v;else if(n.ed==='n')n.n=+v;else if(n.ed==='v')n.v=v;else if(n.ed==='ms')n.ms=+v;else n.c=v;
+    var eid=n.id;selChip=null;SFX.tick();renderProg();resetStage();var fe=document.querySelector('#pap [data-id="'+eid+'"]');if(fe){fe.classList.add('flash')}}
 });
 function codeLegend(){
+  if(LEVELS[cur].ard){return '<div class="pleg"><h5>📖 So liest man den Code</h5>'+[['pinMode(LED, OUTPUT);','pin mode = Anschluss-Art','Pin 13 gibt Strom ab (OUTPUT = Ausgang). Das steht in setup() und läuft einmal.'],['digitalWrite(LED, HIGH);','digital write = digital schreiben','HIGH = Strom an, die LED leuchtet. LOW = Strom aus.'],['delay(1000);','delay = Verzögerung','Wartet 1000 Millisekunden, das ist 1 Sekunde.'],['digitalRead(TASTER)','digital read = digital lesen','Liest den Eingang. HIGH heißt: Taster gedrückt. LOW heißt: nicht gedrückt.'],['void loop() { }','loop = Schleife','Alles darin läuft immer wieder von vorn, solange das Brett Strom hat.']].map(function(i){return '<div class="pli" style="display:block"><p><code class="ex">'+i[0]+'</code> <span class="e">= '+i[1]+'</span><br>'+i[2]+'</p></div>'}).join('')+'<div class="pli" style="display:block"><p style="color:#555">Das ist vereinfachtes C++ auf Arduino-Basis. Echte Bretter brauchen noch einen Widerstand vor der LED, sonst brennt sie durch. Darum ist er im Bild dabei.</p></div></div>'}
   var it=[['void setup() { }','setup = einrichten','Alles zwischen { und } läuft genau einmal, wenn das Programm startet.'],['void loop() { }','loop = Schleife','Das läuft danach immer wieder von vorn. Bei uns bleibt es leer.'],['vorwaerts();','function call = Funktion aufrufen','Ein Befehl. Das Semikolon ; am Ende ist wie der Punkt am Satzende.'],['for (int i = 0; i &lt; 3; i++)','for-loop = Zähl-Schleife','Zählt i von 0 bis 2, also 3 Durchgänge. Das ist unser „Wiederhole 3×“.'],['while (wegFrei())','while = solange','Wiederholt, solange die Klammer wahr (true) ist.'],['if (batterieHier())','if = wenn','Macht den Block nur, wenn die Klammer wahr ist.'],['{ }','curly braces = geschweifte Klammern','Sie halten Befehle zusammen, so wie der Rahmen bei den Bausteinen.'],['// Text','comment = Kommentar','Eine Notiz für Menschen. Der Computer überspringt sie.']];
   return '<div class="pleg"><h5>📖 So liest man den Code</h5><div class="pli" style="display:block"><p><b>Welche Sprache?</b> Das ist ein vereinfachtes <b>C++</b> (gesprochen „C plus plus“) auf Arduino-Basis. Mit dieser Sprache werden echte Arduino-Roboter programmiert, und so ein Programm heißt dort <b>Sketch</b> (Skizze).</p></div>'+it.map(function(i){return '<div class="pli" style="display:block"><p><code class="ex">'+i[0]+'</code> <span class="e">= '+i[1]+'</span><br>'+i[2]+'</p></div>'}).join('')+'<div class="pli" style="display:block"><p style="color:#555">Hinweis: Die Befehle wie <code class="ex">vorwaerts()</code> hat Mr. Tec schon eingebaut. Bei einem echten Roboter würde man sie selbst schreiben, später lernst du das.</p></div></div>';
 }
@@ -826,7 +922,7 @@ function renderList(list){
 $('out').onclick=function(){if(busy||!active)return;var p=parentOf(prog,active,null);active=p||null;renderProg()};
 $('undo').onclick=function(){if(busy||!hist.length)return;prog=JSON.parse(hist.pop());if(!find(prog,active))active=null;renderProg()};
 $('clr').onclick=function(){if(busy||!prog.length)return;snapshotProg();prog=[];active=null;renderProg();resetStage()};
-function resetStage(){var PP=parse(LEVELS[cur]);place(PP.st);$('msg').textContent='';document.querySelectorAll('.run,.bad').forEach(function(e){e.classList.remove('run');e.classList.remove('bad')})}
+function resetStage(){if(LEVELS[cur].ard){resetBoard();$('msg').textContent='';document.querySelectorAll('.run,.bad').forEach(function(e){e.classList.remove('run');e.classList.remove('bad')});return}var PP=parse(LEVELS[cur]);place(PP.st);$('msg').textContent='';document.querySelectorAll('.run,.bad').forEach(function(e){e.classList.remove('run');e.classList.remove('bad')})}
 /* ---------- Tipps ---------- */
 $('hint').onclick=function(){
   var lv=LEVELS[cur];SFX.ui();
@@ -841,6 +937,7 @@ var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduc
 $('go').onclick=async function(){
   if(busy)return;if(!prog.length){$('msg').textContent='Lege erst ein paar Bausteine.';return}
   if(LEVELS[cur].fix&&hasGap(prog)){SFX.nothing();say('lTxt','lImg','Da fehlt noch etwas! Tippe auf die gelben Lücken und wähle aus.','think');$('msg').textContent='Fülle erst alle gelben Lücken.';return}
+  if(LEVELS[cur].ard){goArd();return}
   ac();active=null;if(view==='blk')setView('pap');else renderProg();
   resetStage();clearPap();busy=true;var my=++runId;$('go').disabled=true;
   var lv=LEVELS[cur],r=run(lv,prog),last=null,prevCarry=0,F=reduced?0.3:TEMPO;
@@ -889,6 +986,86 @@ $('go').onclick=async function(){
     if(fails>=2)$('hint').classList.add('pulse');
   }
 };
+
+/* ---------- Arduino-Brett ---------- */
+function segsOf(fn,D){var o=[],st=0,v=fn(0);for(var t=25;t<D;t+=25){var x=fn(t);if(x!==v){if(v)o.push([st,t-25+25]);st=t;v=x}}if(v)o.push([st,D]);return o}
+function fmtS(ms){return (ms/1000).toString().replace('.',',')}
+function boardHTML(A,px){
+  var hb=!!A.btn,H=hb?150:122;
+  var s='<svg class="brd" viewBox="0 0 320 '+H+'" role="img" aria-label="Mikrocontroller-Brett mit LED'+(hb?' und Taster':'')+'"><rect x="4" y="4" width="312" height="'+(H-8)+'" rx="14" fill="#1F7A5C" stroke="#0d3b2c" stroke-width="3"/>'
+   +'<rect x="16" y="20" width="64" height="'+(hb?96:70)+'" rx="6" fill="#222"/><text x="48" y="'+(hb?72:58)+'" fill="#fff" text-anchor="middle">Chip</text>'
+   +'<rect x="80" y="38" width="10" height="14" fill="#E6C34A"/><text x="94" y="31" fill="#fff">Pin 13</text>'
+   +'<path d="M90 45L128 45" stroke="#E6C34A" stroke-width="3" fill="none"/>'
+   +'<rect x="128" y="38" width="44" height="14" rx="3" fill="#D9B26B" stroke="#222" stroke-width="1.5"/><text x="150" y="68" fill="#fff" text-anchor="middle" style="font-size:10px">Widerstand</text>'
+   +'<path d="M172 45L198 45" stroke="#E6C34A" stroke-width="3" fill="none"/>'
+   +'<circle id="'+px+'Glow" class="glow" cx="214" cy="45" r="30" fill="#FFE066"/>'
+   +'<circle id="'+px+'Led" class="led" cx="214" cy="45" r="15" fill="#6b2f2f" stroke="#222" stroke-width="2.5"/><text x="214" y="82" fill="#fff" text-anchor="middle">LED</text>'
+   +'<path d="M229 45L270 45L270 '+(hb?100:96)+'" stroke="#E6C34A" stroke-width="3" fill="none"/><text x="270" y="'+(hb?112:108)+'" fill="#fff" text-anchor="middle" style="font-size:10px">GND (Minus)</text>';
+  if(hb)s+='<rect x="80" y="94" width="10" height="14" fill="#E6C34A"/><text x="94" y="120" fill="#fff">Pin 2</text><path d="M90 101L176 101" stroke="#E6C34A" stroke-width="3" fill="none"/>'
+   +'<rect id="'+px+'Btn" x="176" y="86" width="30" height="30" rx="6" fill="#ddd" stroke="#222" stroke-width="2.5"/><circle id="'+px+'BtnK" cx="191" cy="101" r="8" fill="#c0392b" stroke="#222" stroke-width="2"/><text x="191" y="134" fill="#fff" text-anchor="middle">Taster</text>';
+  s+='</svg>';
+  var rows=[];if(hb)rows.push(['Taster','Btn']);rows.push(['Ziel: LED','Goal']);rows.push(['Deine LED','User']);
+  var RH=20,TH=rows.length*RH+18,X0=78,W=236;
+  var t='<svg class="brd" viewBox="0 0 320 '+TH+'" role="img" aria-label="Zeitstrahl: Taster, Ziel und deine LED"><defs><clipPath id="'+px+'Clip"><rect id="'+px+'ClipR" x="'+X0+'" y="0" width="0" height="'+TH+'"/></clipPath></defs>';
+  rows.forEach(function(r,i){
+    var y=i*RH+4;t+='<text class="tlb" x="4" y="'+(y+13)+'">'+r[0]+'</text><rect x="'+X0+'" y="'+y+'" width="'+W+'" height="16" rx="3" fill="#fff" stroke="#999"/>';
+    var sg=r[1]==='Btn'?segsOf(function(q){return btnAt(A.btn,q)},A.D):r[1]==='Goal'?segsOf(function(q){return goalAt(A,q)},A.D):[];
+    var col=r[1]==='Btn'?'#6aa9ff':'#FFD84D';
+    sg.forEach(function(g){t+='<rect x="'+(X0+W*g[0]/A.D)+'" y="'+(y+1)+'" width="'+Math.max(1,W*(g[1]-g[0])/A.D)+'" height="14" rx="2" fill="'+col+'"/>'});
+    if(r[1]==='User')t+='<g id="'+px+'UserG" clip-path="url(#'+px+'Clip)"></g>';
+  });
+  for(var q=0;q<=A.D;q+=1000){var xx=X0+W*q/A.D;t+='<path d="M'+xx+' '+(rows.length*RH+4)+'l0 4" stroke="#555"/><text class="tlb" x="'+xx+'" y="'+(TH-2)+'" text-anchor="middle" style="font-size:9px">'+(q/1000)+' s</text>'}
+  t+='<rect id="'+px+'Head" x="'+X0+'" y="2" width="2.5" height="'+(rows.length*RH+2)+'" fill="#c0392b"/></svg>';
+  return s+t;
+}
+function buildBoard(lv){$('board').innerHTML=boardHTML(lv.ard,'b');resetBoard()}
+function boardSet(px,led,btn){
+  var l=$(px+'Led'),g=$(px+'Glow');if(l)l.setAttribute('fill',led?'#FFD84D':'#6b2f2f');if(g)g.style.opacity=led?'.85':'0';
+  var k=$(px+'BtnK');if(k){k.setAttribute('r',btn?6:8);k.setAttribute('fill',btn?'#7b241c':'#c0392b')}
+  var b=$(px+'Btn');if(b)b.setAttribute('fill',btn?'#9fc3ff':'#ddd');
+}
+function boardHead(px,A,vt,ev){
+  var X0=78,W=236,x=X0+W*Math.min(vt,A.D)/A.D;var h=$(px+'Head');if(h)h.setAttribute('x',x);
+  var c=$(px+'ClipR');if(c)c.setAttribute('width',x-X0);
+}
+function resetBoard(){var A=LEVELS[cur].ard;boardSet('b',0,0);boardHead('b',A,0);var u=$('bUserG');if(u)u.innerHTML=''}
+function drawUser(px,A,ev,col){
+  var u=$(px+'UserG');if(!u)return;var X0=78,W=236,y=(A.btn?2:1)*20+5,h='';
+  segsOf(function(q){return ledAt(ev,q)},A.D).forEach(function(g){h+='<rect x="'+(X0+W*g[0]/A.D)+'" y="'+y+'" width="'+Math.max(1,W*(g[1]-g[0])/A.D)+'" height="14" rx="2" fill="'+(col||'#FF9A3C')+'"/>'});
+  u.innerHTML=h;
+}
+async function playArd(r,A,px,alive,hi){
+  var K=reduced?0.4:0.7,t0=performance.now(),idx=0,prev=null,led=0,tr=r.trace;
+  drawUser(px,A,r.ev);
+  for(;;){
+    if(!alive())return false;
+    var vt=Math.min(A.D,(performance.now()-t0)/K);
+    while(idx<tr.length&&tr[idx].t<=vt){var e=tr[idx];if(prev!==e.id){if(prev)hi(prev,false);hi(e.id,true);prev=e.id}if(e.led!==led){led=e.led;if(led)SFX.lamp();else SFX.tick()}idx++}
+    boardSet(px,ledAt(r.ev,vt),btnAt(A.btn,vt));boardHead(px,A,vt,r.ev);
+    if(vt>=A.D)break;
+    await sleep(30);
+  }
+  if(prev)hi(prev,false);
+  return true;
+}
+async function goArd(){
+  ac();active=null;renderProg();resetStage();clearPap();busy=true;var my=++runId;$('go').disabled=true;
+  var lv=LEVELS[cur],A=lv.ard,r=run(lv,prog);
+  function hi(id,on){var a=$('c'+id);if(a)a.classList[on?'add':'remove']('run');var b=$('p'+id);if(b)b.classList[on?'add':'remove']('run')}
+  say('lTxt','lImg','Start! Das Brett bekommt Strom und loop() läuft immer wieder.','look');
+  var ok=await playArd(r,A,'b',function(){return my===runId},hi);
+  if(!ok)return;
+  busy=false;$('go').disabled=false;
+  if(r.ok){say('lTxt','lImg','Die LED macht genau das, was sie soll! Das hast du programmiert!','feiert');confetti();SFX.win();await sleep(2400);if(my!==runId)return;finish(r.blocks)}
+  else{
+    fails++;SFX.fail();
+    var why=r.why==='loop'?'Das Programm hängt fest. Schau dir die Schleife an.':'Bei '+fmtS(Math.round(r.mis.t/100)*100)+' Sekunden sollte die LED '+(r.mis.want?'an':'aus')+' sein, aber sie ist '+(r.mis.got?'an':'aus')+'. Vergleiche mit der gelben Ziel-Zeile.';
+    if(r.badId){var b1=$('c'+r.badId);if(b1)b1.classList.add('bad');var b2=$('p'+r.badId);if(b2)b2.classList.add('bad')}
+    say('lTxt','lImg',why,'think');
+    $('msg').textContent=fails>=2?'Tipp: Tippe auf „💡 Tipp“, dann helfe ich dir weiter.':'Tippe im Code auf eine Stelle, ändere sie und teste noch einmal.';
+    if(fails>=2)$('hint').classList.add('pulse');
+  }
+}
 function finish(blocks){
   var lv=LEVELS[cur],stars=lv.fix?(fails===0?3:fails<=2?2:1):(blocks<=lv.par?3:blocks<=lv.par+3?2:1),id=lv.id;
   var prev=S.stars[id]||0,gain=(prev?0:5)+Math.max(0,stars-prev)*5;
@@ -914,10 +1091,10 @@ function staticList(list){
     if(def.cont){
       var c=document.createElement('div');c.className='cont '+def.c;c.id='ls'+n.id;
       var hd=document.createElement('div');hd.className='hd';
-      hd.innerHTML=(n.t==='rep'?'Wiederhole '+n.n+'×':n.t==='whl'?'Solange '+CONDS[n.c]:'Wenn '+CONDS[n.c])+en(n.t);
+      hd.innerHTML=(n.t==='rep'?'Wiederhole '+n.n+'×':n.t==='whl'?'Solange '+CONDS[n.c]:'Wenn '+(n.c==='down'?'der Taster gedrückt ist':n.c==='up'?'der Taster nicht gedrückt ist':CONDS[n.c]))+en(n.t);
       var bd=document.createElement('div');bd.className='bd';bd.appendChild(staticList(n.body));
       c.appendChild(hd);c.appendChild(bd);st.appendChild(c);
-    }else{var b=document.createElement('div');b.className='blk '+def.c;b.id='ls'+n.id;b.innerHTML=def.t+en(n.t);st.appendChild(b)}
+    }else{var b=document.createElement('div');b.className='blk '+def.c;b.id='ls'+n.id;b.innerHTML=(n.t==='dw'?'LED '+(n.v==='HIGH'?'an (HIGH)':'aus (LOW)'):n.t==='dl'?'⏱ warten '+n.ms+' ms':def.t)+en(n.t);st.appendChild(b)}
   });
   return st;
 }
@@ -929,6 +1106,18 @@ function showLesson(key){
   var pb=$('leProg');pb.innerHTML='';pb.appendChild(staticList(lp));
   var host=$('leMini');host.innerHTML='';
   $('lesson').classList.add('on');
+  if(le.ard){
+    host.innerHTML='<div class="lboard">'+boardHTML(le.ard,'l')+'</div>';boardSet('l',0,0);
+    var rA=run(le,lp);
+    async function playL(){$('lePlay').disabled=true;boardSet('l',0,0);boardHead('l',le.ard,0);var u=$('lUserG');if(u)u.innerHTML='';
+      await playArd(rA,le.ard,'l',function(){return my===lessonRun&&$('lesson').classList.contains('on')},function(id,on){var e=document.getElementById('ls'+id);if(e)e.classList[on?'add':'remove']('run')});
+      $('lePlay').disabled=false;$('lePlay').textContent='▶ Nochmal zeigen'}
+    $('lePlay').textContent='▶ Beispiel zeigen';$('lePlay').disabled=false;
+    $('lePlay').onclick=function(){ac();playL()};
+    $('leOk').onclick=function(){SFX.ui();lessonRun++;$('lesson').classList.remove('on')};
+    setTimeout(function(){if(my===lessonRun)playL()},700);
+    return;
+  }
   var mv=parse(le),g=mv.g,rows=g.length,cols=g[0].length;
   var avail=Math.min(host.clientWidth||240,300),cs=Math.max(24,Math.min(44,Math.floor(avail/cols)));
   var mini=document.createElement('div');mini.className='mini';mini.style.width=cs*cols+'px';mini.style.height=cs*rows+'px';mini.style.setProperty('--cs',cs+'px');host.appendChild(mini);
@@ -966,7 +1155,7 @@ function showLesson(key){
 }
 function setBH(){document.documentElement.style.setProperty('--bh',document.querySelector('.bar').offsetHeight+'px')}
 setBH();
-var rz;window.addEventListener('resize',function(){setBH();clearTimeout(rz);rz=setTimeout(function(){if($('lvl').classList.contains('on')&&!busy){buildGrid(LEVELS[cur])}},250)});
+var rz;window.addEventListener('resize',function(){setBH();clearTimeout(rz);rz=setTimeout(function(){if($('lvl').classList.contains('on')&&!busy&&!LEVELS[cur].ard){buildGrid(LEVELS[cur])}},250)});
 window.TL={LEVELS:LEVELS,run:run,size:size,parse:parse,LESSONS:LESSONS};
 $('snd').textContent=muted?'🔇':'🔊';
 renderHome();
