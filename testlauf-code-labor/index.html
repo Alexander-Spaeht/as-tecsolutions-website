@@ -318,11 +318,14 @@ function iff(b){return {t:'iff',c:'batt',body:b}}
 /* Level: map (# Wand, . Boden, S Start, B Batterie, L Lampe), dir 0=N 1=O 2=S 3=W */
 function Dw(v){return {t:'dw',v:v}}
 function Gv(){return {t:'dw',v:null,ed:'v'}}
+function Dp(p,v){return {t:'dw',p:p,v:v}}
+function Gpn(v){return {t:'dw',p:null,v:v,ed:'p'}}
+var PNL={R:'Rot',Y:'Gelb',G:'Grün'},PNA={R:'rote',Y:'gelbe',G:'grüne'},PNC={R:'ROT',Y:'GELB',G:'GRUEN'},PNP={R:13,Y:12,G:11};
 function Dl(ms){return {t:'dl',ms:ms}}
 function Gm(){return {t:'dl',ms:null,ed:'ms'}}
 function If(c,b){return {t:'iff',c:c,body:b}}
 function pat(list,D){var sg=[],t=0;while(t<D){for(var i=0;i<list.length&&t<D;i++){sg.push([t,Math.min(D,t+list[i][0]),list[i][1]]);t+=list[i][0]}}return sg}
-function AX(id,title,intro,ard,kind,ms,ns,pre,sol,hints,lesson){var l=FX(id,6,title,intro,['###'],kind,ns,pre,sol,hints,lesson);l.ard=ard;l.fix.ms=ms;l.fix.conds=['down','up'];return l}
+function AX(id,title,intro,ard,kind,ms,ns,pre,sol,hints,lesson){var l=FX(id,6,title,intro,['###'],kind,ns,pre,sol,hints,lesson);l.ard=ard;l.fix.ms=ms;l.fix.conds=['down','up'];l.fix.pins=['R','Y','G'];return l}
 function Gp(){return {t:'gap',ed:'cmd'}}
 function Gn(b){return {t:'rep',n:null,ed:'n',body:b}}
 function Gc(t,b){return {t:t,c:null,ed:'c',body:b}}
@@ -423,7 +426,22 @@ var LEVELS=[
  AX('a6','Der Taster-Bug','Der Taster ist gedrückt, aber die LED geht nicht an. Lies beide Prüfungen genau!',
   {D:5500,btn:[[0,0],[1000,1],[2500,0],[3500,1],[4500,0]],goal:'btn'},'bug',[],[2],
   [If('down',[Dw('HIGH')]),If('down',[Dw('LOW')])],[If('down',[Dw('HIGH')]),If('up',[Dw('LOW')])],
-  ['Beide Prüfungen fragen dasselbe. Was passiert, wenn der Taster gedrückt ist?','Die LED wird erst an- und gleich wieder ausgeschaltet.','Die zweite Prüfung muss fragen: Taster los (LOW).'],'bug')
+  ['Beide Prüfungen fragen dasselbe. Was passiert, wenn der Taster gedrückt ist?','Die LED wird erst an- und gleich wieder ausgeschaltet.','Die zweite Prüfung muss fragen: Taster los (LOW).'],'bug'),
+ AX('m1','Drei LEDs','Jetzt hat das Brett drei LEDs: rot, gelb und grün. Jede hängt an einem eigenen Pin und hat einen Namen im Code. Die gelbe LED fehlt noch im Programm!',
+  {D:6000,leds:['R','Y','G'],goals:{R:pat([[1000,1],[2000,0]],6000),Y:pat([[1000,0],[1000,1],[1000,0]],6000),G:pat([[2000,0],[1000,1]],6000)}},'gap',[500,1000,2000],[2],
+  [Dp('R','HIGH'),Dl(1000),Dp('R','LOW'),Gpn('HIGH'),Dl(1000),Gpn('LOW'),Dp('G','HIGH'),Dl(1000),Dp('G','LOW')],
+  [Dp('R','HIGH'),Dl(1000),Dp('R','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW'),Dp('G','HIGH'),Dl(1000),Dp('G','LOW')],
+  ['Schau auf die Ziel-Zeilen. Welche Farbe ist nach Rot dran?','Die Lücken sind die Pin-Namen. Gelb heißt im Code GELB.','Beide Lücken bekommen GELB.'],'pins'),
+ AX('m2','Die Ampel','Jetzt bauen wir eine Ampel! Rot 2 Sekunden, dann Grün 2 Sekunden, dann Gelb 1 Sekunde, und wieder von vorn. Zwei Pausen fehlen.',
+  {D:10000,leds:['R','Y','G'],goals:{R:pat([[2000,1],[3000,0]],10000),G:pat([[2000,0],[2000,1],[1000,0]],10000),Y:pat([[4000,0],[1000,1]],10000)}},'gap',[500,1000,2000,3000],[2],
+  [Dp('R','HIGH'),Dl(2000),Dp('R','LOW'),Dp('G','HIGH'),Gm(),Dp('G','LOW'),Dp('Y','HIGH'),Gm(),Dp('Y','LOW')],
+  [Dp('R','HIGH'),Dl(2000),Dp('R','LOW'),Dp('G','HIGH'),Dl(2000),Dp('G','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW')],
+  ['Wie lange leuchtet Grün in der Ziel-Zeile?','Grün 2 Sekunden, Gelb 1 Sekunde.','Grün wartet 2000 ms, Gelb wartet 1000 ms.'],'ampel'),
+ AX('m3','Die kaputte Ampel','Die Ampel bleibt auf Rot stehen, auch wenn Grün dran ist. Das ist gefährlich! Such den Bug im Code.',
+  {D:10000,leds:['R','Y','G'],goals:{R:pat([[2000,1],[3000,0]],10000),G:pat([[2000,0],[2000,1],[1000,0]],10000),Y:pat([[4000,0],[1000,1]],10000)}},'bug',[500,1000,2000,3000],[2],
+  [Dp('R','HIGH'),Dl(2000),Dp('R','HIGH'),Dp('G','HIGH'),Dl(2000),Dp('G','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW')],
+  [Dp('R','HIGH'),Dl(2000),Dp('R','LOW'),Dp('G','HIGH'),Dl(2000),Dp('G','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW')],
+  ['Vergleiche die Zeilen der roten LED mit der roten Ziel-Zeile.','Rot wird angeschaltet, aber nie ausgeschaltet.','Die zweite Rot-Zeile muss LOW sein.'],'bug')
 ];
 var OLDIDS=['l1','l2','l3','l4','l5','l6','l7','l8','l9','l10','l11','l12'];
 var WORLDS=[
@@ -447,6 +465,8 @@ var LESSONS={
  ard:{en:'LED = Leuchtdiode · pin = Anschluss · HIGH = an · LOW = aus',title:'Die LED am Brett',pose:'platine',text:'Auf dem Brett hängt eine LED an Pin 13. Mit digitalWrite(LED, HIGH) gebe ich Strom drauf, dann leuchtet sie. Mit LOW ist der Strom aus. Die Programme für so ein Brett heißen Sketch.',ard:{D:3000,goal:pat([[1500,1],[1500,0]],3000)},map:['#'],dir:0,prog:[Dw('HIGH'),Dl(1500),Dw('LOW'),Dl(1500)]},
  delay:{en:'delay = Verzögerung, Pause · ms = milliseconds (Millisekunden)',title:'Warten mit delay',pose:'think',text:'Ohne Pause wäre alles viel zu schnell. delay(1000) heißt: 1000 Millisekunden warten, das ist 1 Sekunde. Danach macht das Programm weiter. loop() fängt am Ende wieder von vorn an.',ard:{D:4000,goal:pat([[1000,1],[1000,0]],4000)},map:['#'],dir:0,prog:[Dw('HIGH'),Dl(1000),Dw('LOW'),Dl(1000)]},
  btn:{en:'button = Taster · digitalRead = einen Eingang lesen · input = Eingang',title:'Der Taster',pose:'platine',text:'Der Taster ist ein Eingang. Mit digitalRead lese ich, ob er gedrückt ist. Mit if frage ich das in jedem Durchlauf von loop() ab. Gedrückt heißt HIGH, nicht gedrückt LOW.',ard:{D:3000,btn:[[0,0],[800,1],[2000,0]],goal:'btn'},map:['#'],dir:0,prog:[If('down',[Dw('HIGH')]),If('up',[Dw('LOW')])]},
+ pins:{en:'pin = Anschluss · variable = Name für eine Zahl',title:'Mehrere LEDs',pose:'platine',text:'Jede LED hängt an einem eigenen Pin. Im Code gibst du jedem Pin einen Namen: int ROT = 13; heißt, ROT ist der Pin 13. So liest sich digitalWrite(ROT, HIGH) wie ein Satz: Schalte ROT an.',ard:{D:3000,leds:['R','Y','G'],goals:{R:pat([[1000,1],[2000,0]],3000),Y:pat([[1000,0],[1000,1],[1000,0]],3000),G:pat([[2000,0],[1000,1]],3000)}},map:['#'],dir:0,prog:[Dp('R','HIGH'),Dl(1000),Dp('R','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW'),Dp('G','HIGH'),Dl(1000),Dp('G','LOW')]},
+ ampel:{en:'traffic light = Ampel · sequence = Ablauf',title:'Die Ampel',pose:'think',text:'Eine Ampel ist ein Ablauf: Eine LED an, warten, wieder aus, dann die nächste. Genau das macht loop() immer wieder. Wichtig: Schalte jede LED wieder aus, sonst bleibt sie an!',ard:{D:5000,leds:['R','Y','G'],goals:{R:pat([[2000,1],[3000,0]],5000),G:pat([[2000,0],[2000,1],[1000,0]],5000),Y:pat([[4000,0],[1000,1]],5000)}},map:['#'],dir:0,prog:[Dp('R','HIGH'),Dl(2000),Dp('R','LOW'),Dp('G','HIGH'),Dl(2000),Dp('G','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW')]},
  bug:{en:'bug = Fehler im Programm · debugging = Fehler suchen und beheben',title:'Der Bug',pose:'lupe',text:'Ein Fehler im Programm heißt Bug, das ist englisch für Käfer. Starte das Programm und schau, wo ich stolpere. Die Zeile leuchtet rot. Der Fehler steckt dort oder kurz davor. Tippe auf die Stelle und ändere sie.',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]}
 };
 function size(arr){var n=0;arr.forEach(function(s){n++;if(s.body)n+=size(s.body)});return n}
@@ -460,15 +480,15 @@ function parse(lv){
 }
 function ledAt(ev,t){var v=0;for(var i=0;i<ev.length;i++){if(ev[i].t<=t)v=ev[i].led;else break}return v}
 function btnAt(b,t){var v=0;(b||[]).forEach(function(x){if(x[0]<=t)v=x[1]});return v}
-function goalAt(A,t){if(A.goal==='btn')return btnAt(A.btn,t);for(var i=0;i<A.goal.length;i++)if(t>=A.goal[i][0]&&t<A.goal[i][1])return A.goal[i][2];return 0}
+function goalAt(A,t,k){var G=k?A.goals[k]:A.goal;if(G==='btn')return btnAt(A.btn,t);for(var i=0;i<G.length;i++)if(t>=G[i][0]&&t<G[i][1])return G[i][2];return 0}
 function run(lv,prog){return lv.ard?runA(lv,prog):runG(lv,prog)}
 function runA(lv,prog){
-  var A=lv.ard,t=0,led=0,ev=[{t:0,led:0}],trace=[],steps=0,res={ok:false,why:''};
+  var A=lv.ard,t=0,led=0,trace=[],steps=0,res={ok:false,why:''},keys=A.leds||['L'],evs={},stt={};keys.forEach(function(k){evs[k]=[{t:0,led:0}];stt[k]=0});var ev=evs[keys[0]];
   function snap(id,x){var c={id:id,t:t,led:led};if(x)for(var k in x)c[k]=x[k];trace.push(c)}
   function exec(list){
     for(var i=0;i<list.length;i++){
       var n=list[i];if(t>=A.D)return false;if(++steps>8000){res.why='loop';return false}
-      if(n.t==='dw'){led=n.v==='HIGH'?1:0;ev.push({t:t,led:led});snap(n.id)}
+      if(n.t==='dw'){var kk=A.leds?n.p:'L';led=n.v==='HIGH'?1:0;if(kk&&evs[kk]){evs[kk].push({t:t,led:led});stt[kk]=led}snap(n.id,{k:kk})}
       else if(n.t==='dl'){snap(n.id,{dl:n.ms});t+=n.ms}
       else if(n.t==='rep'){for(var k=0;k<n.n;k++){snap(n.id,{chk:1,yes:1,k:k});if(!exec(n.body))return false}snap(n.id,{chk:1,yes:0,k:n.n})}
       else if(n.t==='iff'){var c=btnAt(A.btn,t)===(n.c==='down'?1:0);snap(n.id,{chk:1,yes:c?1:0});if(c&&!exec(n.body))return false}
@@ -477,10 +497,10 @@ function runA(lv,prog){
   }
   while(t<A.D&&!res.why){var b=t;if(!exec(prog))break;if(t===b)t+=10}
   var mis=null;
-  for(var s=25;s<A.D;s+=50){var w=goalAt(A,s),g=ledAt(ev,s);if(w!==g){mis={t:s,want:w,got:g};break}}
+  for(var s=25;s<A.D&&!mis;s+=50){for(var ki=0;ki<keys.length;ki++){var kq=keys[ki],w=goalAt(A,s,A.leds?kq:null),g=ledAt(evs[kq],s);if(w!==g){mis={t:s,want:w,got:g,k:kq};break}}}
   if(!mis&&!res.why)res.ok=true;else if(!res.why)res.why='led';
-  res.mis=mis;res.ev=ev;res.trace=trace;res.blocks=size(prog);
-  if(mis){for(var j=trace.length-1;j>=0;j--){var tt=trace[j];if(tt.t<=mis.t&&!tt.chk){var nn=find(prog,tt.id);if(nn&&(nn.t==='dw'||nn.t==='dl')){res.badId=tt.id;break}}}}
+  res.mis=mis;res.ev=ev;res.evs=evs;res.trace=trace;res.blocks=size(prog);
+  if(mis){for(var j=trace.length-1;j>=0;j--){var tt=trace[j];if(tt.t<=mis.t&&!tt.chk){var nn=find(prog,tt.id);if(nn&&((A.leds&&nn.t==='dw'&&nn.p===mis.k)||(!A.leds&&(nn.t==='dw'||nn.t==='dl')))){res.badId=tt.id;break}}}}
   return res;
 }
 function runG(lv,prog){
@@ -755,8 +775,8 @@ var TEMPO=.5;
 function clearPap(){document.querySelectorAll('#pap .run,#pap .hit,#pap .bad').forEach(function(e){e.classList.remove('run');e.classList.remove('hit')})}
 var view='blk';try{var vv=localStorage.getItem('tl-code-view');if(vv==='pap'||vv==='code')view=vv}catch(e){}
 var PL={gap:'❓ Lücke',fwd:'vorwärts gehen',left:'links drehen',right:'rechts drehen',pick:'Batterie nehmen',press:'Lampe einschalten'};
-function plab(n){if(n.t==='dw')return n.v==null?'❓ LED ?':'LED '+(n.v==='HIGH'?'an (HIGH)':'aus (LOW)');if(n.t==='dl')return n.ms==null?'❓ warten ?':'warten '+n.ms+' ms';return PL[n.t]}
-function pfill(n){if((n.t==='dw'&&n.v==null)||(n.t==='dl'&&n.ms==null))return '#FFF3B0';return n.t==='dw'?'#CDEFD6':n.t==='dl'?'#CFE0FF':PF[n.t]}
+function plab(n){if(n.t==='dw'){if(n.p===null||n.v==null)return n.p===null?'❓ LED ?':'❓ LED ?';return (n.p?PNL[n.p]+' ':'LED ')+(n.v==='HIGH'?'an (HIGH)':'aus (LOW)')}if(n.t==='dl')return n.ms==null?'❓ warten ?':'warten '+n.ms+' ms';return PL[n.t]}
+function pfill(n){if((n.t==='dw'&&(n.v==null||n.p===null))||(n.t==='dl'&&n.ms==null))return '#FFF3B0';return n.t==='dw'?'#CDEFD6':n.t==='dl'?'#CFE0FF':PF[n.t]}
 var PF={gap:'#FFF3B0',fwd:'#CFE0FF',left:'#CFE0FF',right:'#CFE0FF',pick:'#CDEFD6',press:'#CDEFD6'};
 function dq(n){if(n.c==='down')return ['Taster gedrückt ?'];if(n.c==='up')return ['Taster los ?'];return n.t==='rep'?['Zähler < '+(n.n==null?'?':n.n)+' ?']:n.c==='frei'?['Weg frei ?']:n.c==='batt'?['Batterie hier ?']:['? ?']}
 function pext(list){var l=90,r=90;list.forEach(function(n){if(BLOCKS[n.t].cont){var b=n.body.length?pext(n.body):{l:80,r:80};var ll=Math.max(100,b.l)+(n.t==='iff'?22:24),rr=Math.max(100,b.r)+24;l=Math.max(l,ll);r=Math.max(r,rr)}});return{l:l,r:r}}
@@ -808,7 +828,7 @@ function legend(){
 var CFN={fwd:'vorwaerts',left:'linksDrehen',right:'rechtsDrehen',pick:'batterieNehmen',press:'lampeEinschalten',gap:'______'};
 var CC={fwd:'ein Feld gehen',left:'nach links drehen',right:'nach rechts drehen',pick:'Batterie aufheben',press:'Lampe anschalten',gap:'hier fehlt etwas'};
 var selChip=null;
-function hasGap(list){return list.some(function(n){return n.t==='gap'||(n.ed==='n'&&n.n==null)||(n.ed==='c'&&n.c==null)||(n.ed==='v'&&n.v==null)||(n.ed==='ms'&&n.ms==null)||(n.body&&hasGap(n.body))})}
+function hasGap(list){return list.some(function(n){return n.t==='gap'||(n.ed==='n'&&n.n==null)||(n.ed==='c'&&n.c==null)||(n.ed==='v'&&n.v==null)||(n.ed==='p'&&n.p==null)||(n.ed==='ms'&&n.ms==null)||(n.body&&hasGap(n.body))})}
 function chip(n,txt,isGap){return '<button class="gp'+(isGap?' gap':'')+(selChip===n.id?' sel':'')+'" data-id="'+n.id+'" aria-label="Im Code ändern: '+txt.replace(/<[^>]+>/g,'')+'">'+txt+'</button>'}
 function codeHTML(){
   var L=[],I=0,fx=!!LEVELS[cur].fix,ard=!!LEVELS[cur].ard;
@@ -817,7 +837,7 @@ function codeHTML(){
   function cnd(n){if(ard){var ta=n.c==null?'______':n.c==='down'?'digitalRead(TASTER) == HIGH':'digitalRead(TASTER) == LOW';return fx&&n.ed==='c'?chip(n,ta,n.c==null):'<span class="fn">'+ta+'</span>'}var t=n.c==null?'______()':n.c==='frei'?'wegFrei()':'batterieHier()';return fx&&n.ed==='c'?chip(n,t,n.c==null):'<span class="fn">'+t+'</span>'}
   function ccm(n){if(ard&&n.c!=null)return n.c==='down'?'wenn der Taster gedrückt ist':'wenn der Taster nicht gedrückt ist';return n.c==null?'hier fehlt etwas':(n.t==='whl'?'solange ':'wenn ')+(n.c==='frei'?'der Weg frei ist':'hier eine Batterie liegt')}
   function body(list,ind){list.forEach(function(n){
-    if(n.t==='dw'){var vt=n.v==null?'______':n.v;ln('<span class="fn">digitalWrite</span>(LED, '+(fx&&n.ed==='v'?chip(n,vt,n.v==null):kw(vt))+');',n.id,n.v==null?'hier fehlt etwas':n.v==='HIGH'?'LED an':'LED aus',ind);return}
+    if(n.t==='dw'){var vt=n.v==null?'______':n.v,pn=n.p===undefined?'LED':(n.p==null?'______':PNC[n.p]),pt=fx&&n.ed==='p'?chip(n,pn,n.p==null):pn,cn=n.p?PNL[n.p]+(n.v==='HIGH'?' an':' aus'):(n.v==='HIGH'?'LED an':'LED aus');ln('<span class="fn">digitalWrite</span>('+pt+', '+(fx&&n.ed==='v'?chip(n,vt,n.v==null):kw(vt))+');',n.id,(n.v==null||n.p===null)?'hier fehlt etwas':cn,ind);return}
     if(n.t==='dl'){var mt=n.ms==null?'____':String(n.ms);ln('<span class="fn">delay</span>('+(fx&&n.ed==='ms'?chip(n,mt,n.ms==null):mt)+');',n.id,n.ms==null?'hier fehlt etwas':n.ms+' Millisekunden warten',ind);return}
     if(!BLOCKS[n.t].cont){var nm=CFN[n.t]+'()',call=fx&&n.ed==='cmd'?chip(n,nm,n.t==='gap'):'<span class="fn">'+CFN[n.t]+'</span>()';ln(call+';',n.id,CC[n.t],ind);return}
     if(n.t==='rep'){I++;var v=I>1?'j':'i',nn=fx&&n.ed==='n'?chip(n,n.n==null?'__':String(n.n),n.n==null):String(n.n);ln(kw('for')+' ('+kw('int')+' '+v+' = 0; '+v+' &lt; '+nn+'; '+v+'++) {',n.id,n.n==null?'hier fehlt etwas':n.n+' Mal wiederholen',ind)}
@@ -826,8 +846,8 @@ function codeHTML(){
   })}
   if(ard){
     var hb=!!LEVELS[cur].ard.btn;
-    ln(kw('int')+' LED = 13;',null,'die LED hängt an Pin 13',0);if(hb)ln(kw('int')+' TASTER = 2;',null,'der Taster hängt an Pin 2',0);ln('',null,'',0);
-    ln(kw('void')+' <span class="fn">setup</span>() {',null,'läuft einmal',0);ln('<span class="fn">pinMode</span>(LED, OUTPUT);',null,'Pin 13 ist ein Ausgang',1);if(hb)ln('<span class="fn">pinMode</span>(TASTER, INPUT);',null,'Pin 2 ist ein Eingang',1);ln('}',null,'',0);ln('',null,'',0);
+    if(LEVELS[cur].ard.leds){['R','Y','G'].forEach(function(k){ln(kw('int')+' '+PNC[k]+' = '+PNP[k]+';',null,'die '+PNA[k]+' LED hängt an Pin '+PNP[k],0)})}else ln(kw('int')+' LED = 13;',null,'die LED hängt an Pin 13',0);if(hb)ln(kw('int')+' TASTER = 2;',null,'der Taster hängt an Pin 2',0);ln('',null,'',0);
+    ln(kw('void')+' <span class="fn">setup</span>() {',null,'läuft einmal',0);if(LEVELS[cur].ard.leds){['R','Y','G'].forEach(function(k){ln('<span class="fn">pinMode</span>('+PNC[k]+', OUTPUT);',null,'Pin '+PNP[k]+' ist ein Ausgang',1)})}else ln('<span class="fn">pinMode</span>(LED, OUTPUT);',null,'Pin 13 ist ein Ausgang',1);if(hb)ln('<span class="fn">pinMode</span>(TASTER, INPUT);',null,'Pin 2 ist ein Eingang',1);ln('}',null,'',0);ln('',null,'',0);
     ln(kw('void')+' <span class="fn">loop</span>() {',null,'läuft immer wieder',0);
     if(prog.length)body(prog,1);else ln('<span class="cmt">// hier kommt dein Programm hin</span>',null,'',1);
     ln('}',null,'',0);
@@ -844,7 +864,8 @@ function chooserHTML(){
   var n=selChip&&find(prog,selChip);
   if(!n)return '<div class="chs"><p class="chh">👆 Tippe im Code auf '+(lv.fix.kind==='pap'?'eine <b>gelbe Form</b> im Plan':lv.fix.kind==='gap'?'eine <b>gelbe Lücke</b>':'eine <b>gestrichelte Stelle</b>')+', um sie zu ändern.</p></div>';
   var o=[];
-  if(n.ed==='v'){['HIGH','LOW'].forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+k+' <small class="en">'+(k==='HIGH'?'Strom an':'Strom aus')+'</small></button>')})}
+  if(n.ed==='p')lv.fix.pins.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+(view==='pap'?PNL[k]:PNC[k])+' <small class="en">pin '+PNP[k]+'</small></button>')});
+  else if(n.ed==='v'){['HIGH','LOW'].forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+k+' <small class="en">'+(k==='HIGH'?'Strom an':'Strom aus')+'</small></button>')})}
   else if(n.ed==='ms')lv.fix.ms.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+k+' ms</button>')});
   else if(lv.ard&&n.ed==='c')lv.fix.conds.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+(view==='pap'?(k==='down'?'Taster gedrückt ?':'Taster los ?'):(k==='down'?'digitalRead(TASTER) == HIGH':'digitalRead(TASTER) == LOW'))+' <small class="en">'+(k==='down'?'button pressed':'button released')+'</small></button>')});
   else if(n.ed==='cmd')lv.fix.cmds.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+BLOCKS[k].t+en(k)+'</button>')});
@@ -868,7 +889,7 @@ $('pap').addEventListener('click',function(e){
   if(pn){selChip=selChip===pn.dataset.id?null:pn.dataset.id;SFX.ui();renderProg();revealSel();return}
   var o=e.target.closest('.opt');
   if(o&&selChip){var n=find(prog,selChip);if(!n)return;var v=o.dataset.v;
-    if(n.ed==='cmd')n.t=v;else if(n.ed==='n')n.n=+v;else if(n.ed==='v')n.v=v;else if(n.ed==='ms')n.ms=+v;else n.c=v;
+    if(n.ed==='cmd')n.t=v;else if(n.ed==='n')n.n=+v;else if(n.ed==='p')n.p=v;else if(n.ed==='v')n.v=v;else if(n.ed==='ms')n.ms=+v;else n.c=v;
     var eid=n.id;selChip=null;SFX.tick();renderProg();resetStage();var fe=document.querySelector('#pap [data-id="'+eid+'"]');if(fe){fe.classList.add('flash')}}
 });
 function codeLegend(){
@@ -1017,22 +1038,48 @@ function boardHTML(A,px){
      +'<path d="M262 130L262 134M276 130L276 134M262 150L262 152M276 150L276 152" stroke="#999" stroke-width="2.5"/><text x="296" y="146" fill="#222" style="font-size:9px" text-anchor="middle">Taster</text>';
   }
   s+='</svg>';
-  var rows=[];if(hb)rows.push(['Taster','Btn']);rows.push(['Ziel: LED','Goal']);rows.push(['Deine LED','User']);
+  if(A.leds)s=boardMulti(A,px);
+  var rows=[];if(A.leds){rows=[['Rot','R'],['Gelb','Y'],['Grün','G']]}else{if(hb)rows.push(['Taster','Btn']);rows.push(['Ziel: LED','Goal']);rows.push(['Deine LED','User'])}
   var RH=20,TH=rows.length*RH+18,X0=78,W=236;
   var t='<svg class="brd" viewBox="0 0 320 '+TH+'" role="img" aria-label="Zeitstrahl: Taster, Ziel und deine LED"><defs><clipPath id="'+px+'Clip"><rect id="'+px+'ClipR" x="'+X0+'" y="0" width="0" height="'+TH+'"/></clipPath></defs>';
   rows.forEach(function(r,i){
     var y=i*RH+4;t+='<text class="tlb" x="4" y="'+(y+13)+'">'+r[0]+'</text><rect x="'+X0+'" y="'+y+'" width="'+W+'" height="16" rx="3" fill="#fff" stroke="#999"/>';
-    var sg=r[1]==='Btn'?segsOf(function(q){return btnAt(A.btn,q)},A.D):r[1]==='Goal'?segsOf(function(q){return goalAt(A,q)},A.D):[];
-    var col=r[1]==='Btn'?'#6aa9ff':'#FFD84D';
+    var sg=r[1]==='Btn'?segsOf(function(q){return btnAt(A.btn,q)},A.D):r[1]==='Goal'?segsOf(function(q){return goalAt(A,q)},A.D):A.leds?segsOf(function(q){return goalAt(A,q,r[1])},A.D):[];
+    var col=r[1]==='Btn'?'#6aa9ff':A.leds?{R:'#FFB3AD',Y:'#FFE9A0',G:'#B5EBC4'}[r[1]]:'#FFD84D';
     sg.forEach(function(g){t+='<rect x="'+(X0+W*g[0]/A.D)+'" y="'+(y+1)+'" width="'+Math.max(1,W*(g[1]-g[0])/A.D)+'" height="14" rx="2" fill="'+col+'"/>'});
     if(r[1]==='User')t+='<g id="'+px+'UserG" clip-path="url(#'+px+'Clip)"></g>';
   });
+  if(A.leds)t+='<g id="'+px+'UserG" clip-path="url(#'+px+'Clip)"></g>';
   for(var q=0;q<=A.D;q+=1000){var xx=X0+W*q/A.D;t+='<path d="M'+xx+' '+(rows.length*RH+4)+'l0 4" stroke="#555"/><text class="tlb" x="'+xx+'" y="'+(TH-2)+'" text-anchor="middle" style="font-size:9px">'+(q/1000)+' s</text>'}
   t+='<rect id="'+px+'Head" x="'+X0+'" y="2" width="2.5" height="'+(rows.length*RH+2)+'" fill="#c0392b"/></svg>';
   return s+t;
 }
+function boardMulti(A,px){
+  function hx(c){return 24+14*c}
+  function wire(d,col){return '<path d="'+d+'" stroke="'+col+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>'}
+  var P={R:110,Y:140,G:170},CO={R:['#6b2f2f','#FF4D4D'],Y:['#6b5a1f','#FFD84D'],G:['#1f5a2f','#3BE06B']},PW={R:'#F39C12',Y:'#E6C200',G:'#27AE60'};
+  var s='<svg class="brd" viewBox="0 0 320 190" role="img" aria-label="Arduino Uno auf einem Steckbrett mit roter, gelber und grüner LED">'
+   +'<rect x="8" y="4" width="304" height="76" rx="8" fill="#0B7A8C" stroke="#064a55" stroke-width="2.5"/>'
+   +'<rect x="8" y="14" width="34" height="34" fill="#C9CED6" stroke="#666" stroke-width="2"/><text x="25" y="35" text-anchor="middle" style="font-size:8px" fill="#333">USB</text>'
+   +'<rect x="190" y="20" width="70" height="26" rx="2" fill="#222"/><text x="225" y="37" fill="#fff" text-anchor="middle" style="font-size:9px">Chip</text><text x="285" y="30" fill="#fff" text-anchor="middle" style="font-size:9px">Uno</text>';
+  [[40,'GND',0],[110,'13',0],[140,'12',0],[170,'11',0]].forEach(function(p){s+='<rect x="'+(p[0]-4)+'" y="72" width="8" height="8" fill="#111"/><text x="'+p[0]+'" y="66" fill="#fff" text-anchor="middle" style="font-size:8px">'+p[1]+'</text>'});
+  s+='<rect x="8" y="88" width="304" height="98" rx="6" fill="#F3ECDD" stroke="#b9ad93" stroke-width="2.5"/><rect x="14" y="138" width="292" height="6" fill="#d8ceb4"/>';
+  [106,118,130,152,164,176].forEach(function(y){for(var c=0;c<20;c++)s+='<rect x="'+(hx(c)-2)+'" y="'+(y-2)+'" width="4" height="4" fill="#6f6550"/>'});
+  var G=[['R',1],['Y',7],['G',13]];
+  G.forEach(function(g){s+=wire('M40 76C40 110 '+hx(g[1])+' 96 '+hx(g[1])+' 118','#222')});
+  G.forEach(function(g){var k=g[0],b=g[1];s+=wire('M'+P[k]+' 76C'+P[k]+' 96 '+hx(b+5)+' 90 '+hx(b+5)+' 106',PW[k])});
+  G.forEach(function(g){var k=g[0],b=g[1],x1=hx(b+1),x2=hx(b+5),m=(x1+x2)/2;
+    s+='<path d="M'+x1+' 130L'+(m-18)+' 130M'+(m+18)+' 130L'+x2+' 130" stroke="#888" stroke-width="2"/><rect x="'+(m-18)+'" y="123" width="36" height="14" rx="6" fill="#E3C79A" stroke="#8a6d3b" stroke-width="1.2"/>'
+     +['#C0392B','#C0392B','#7B4B1A','#D4AF37'].map(function(c,i){return '<rect x="'+(m-12+i*8)+'" y="124" width="3.5" height="12" fill="'+c+'"/>'}).join('')
+     +'<path d="M'+hx(b)+' 106L'+hx(b)+' 98M'+hx(b+1)+' 106L'+hx(b+1)+' 98" stroke="#999" stroke-width="2.5"/>'
+     +'<circle id="'+px+'Glow'+k+'" class="glow" cx="'+((hx(b)+hx(b+1))/2)+'" cy="92" r="28" fill="'+CO[k][1]+'"/>'
+     +'<path d="M'+(hx(b)-5)+' 98L'+(hx(b)-5)+' 90A'+12+' 12 0 0 1 '+(hx(b+1)+5)+' 90L'+(hx(b+1)+5)+' 98Z" id="'+px+'Led'+k+'" class="led" data-off="'+CO[k][0]+'" data-on="'+CO[k][1]+'" fill="'+CO[k][0]+'" stroke="#222" stroke-width="2.2"/>'
+     +'<text x="'+m+'" y="152" text-anchor="middle" style="font-size:9px" fill="#333">220 Ω</text>'});
+  return s+'</svg>';
+}
 function buildBoard(lv){var g0=$('grid');g0.innerHTML='';g0.className='grid';g0.hidden=true;$('board').innerHTML=boardHTML(lv.ard,'b');resetBoard()}
 function boardSet(px,led,btn){
+  if(led&&typeof led==='object'){['R','Y','G'].forEach(function(k){var l=$(px+'Led'+k),g=$(px+'Glow'+k);if(l)l.setAttribute('fill',led[k]?l.dataset.on:l.dataset.off);if(g)g.style.opacity=led[k]?'.85':'0'});return}
   var l=$(px+'Led'),g=$(px+'Glow');if(l)l.setAttribute('fill',led?'#FFD84D':'#6b2f2f');if(g)g.style.opacity=led?'.85':'0';
   var k=$(px+'BtnK');if(k){k.setAttribute('r',btn?6:8);k.setAttribute('fill',btn?'#7b241c':'#c0392b')}
   var b=$(px+'Btn');if(b)b.setAttribute('fill',btn?'#9fc3ff':'#ddd');
@@ -1041,20 +1088,25 @@ function boardHead(px,A,vt,ev){
   var X0=78,W=236,x=X0+W*Math.min(vt,A.D)/A.D;var h=$(px+'Head');if(h)h.setAttribute('x',x);
   var c=$(px+'ClipR');if(c)c.setAttribute('width',x-X0);
 }
-function resetBoard(){var A=LEVELS[cur].ard;boardSet('b',0,0);boardHead('b',A,0);var u=$('bUserG');if(u)u.innerHTML=''}
-function drawUser(px,A,ev,col){
-  var u=$(px+'UserG');if(!u)return;var X0=78,W=236,y=(A.btn?2:1)*20+5,h='';
+function zeroL(A){return A.leds?{R:0,Y:0,G:0}:0}
+function ledsAt(r,A,vt){if(!A.leds)return ledAt(r.ev,vt);var o={};A.leds.forEach(function(k){o[k]=ledAt(r.evs[k],vt)});return o}
+function resetBoard(){var A=LEVELS[cur].ard;boardSet('b',zeroL(A),0);boardHead('b',A,0);var u=$('bUserG');if(u)u.innerHTML=''}
+function drawUser(px,A,ev,col,r){
+  var u=$(px+'UserG');if(!u)return;
+  if(A.leds){var hh='',X1=78,W1=236;A.leds.forEach(function(k,i){var y=i*20+4+10;segsOf(function(q){return ledAt(r.evs[k],q)},A.D).forEach(function(g){hh+='<rect x="'+(X1+W1*g[0]/A.D)+'" y="'+y+'" width="'+Math.max(1,W1*(g[1]-g[0])/A.D)+'" height="5" rx="2" fill="'+{R:'#C0392B',Y:'#B8860B',G:'#1E8449'}[k]+'"/>'})});u.innerHTML=hh;return}
+var X0=78,W=236,y=(A.btn?2:1)*20+5,h='';
   segsOf(function(q){return ledAt(ev,q)},A.D).forEach(function(g){h+='<rect x="'+(X0+W*g[0]/A.D)+'" y="'+y+'" width="'+Math.max(1,W*(g[1]-g[0])/A.D)+'" height="14" rx="2" fill="'+(col||'#FF9A3C')+'"/>'});
   u.innerHTML=h;
 }
 async function playArd(r,A,px,alive,hi){
   var K=reduced?0.4:0.7,t0=performance.now(),idx=0,prev=null,led=0,tr=r.trace;
-  drawUser(px,A,r.ev);
+  drawUser(px,A,r.ev,null,r);var lastS='';
   for(;;){
     if(!alive())return false;
     var vt=Math.min(A.D,(performance.now()-t0)/K);
-    while(idx<tr.length&&tr[idx].t<=vt){var e=tr[idx];if(prev!==e.id){if(prev)hi(prev,false);hi(e.id,true);prev=e.id}if(e.led!==led){led=e.led;if(led)SFX.lamp();else SFX.tick()}idx++}
-    boardSet(px,ledAt(r.ev,vt),btnAt(A.btn,vt));boardHead(px,A,vt,r.ev);
+    while(idx<tr.length&&tr[idx].t<=vt){var e=tr[idx];if(prev!==e.id){if(prev)hi(prev,false);hi(e.id,true);prev=e.id}if(!A.leds&&e.led!==led){led=e.led;if(led)SFX.lamp();else SFX.tick()}idx++}
+    var ls=ledsAt(r,A,vt);if(A.leds){var sk=JSON.stringify(ls);if(sk!==lastS){if(lastS)SFX.lamp();lastS=sk}}
+    boardSet(px,ls,btnAt(A.btn,vt));boardHead(px,A,vt,r.ev);
     if(vt>=A.D)break;
     await sleep(30);
   }
@@ -1072,7 +1124,7 @@ async function goArd(){
   if(r.ok){say('lTxt','lImg','Die LED macht genau das, was sie soll! Das hast du programmiert!','feiert');confetti();SFX.win();await sleep(2400);if(my!==runId)return;finish(r.blocks)}
   else{
     fails++;SFX.fail();
-    var why=r.why==='loop'?'Das Programm hängt fest. Schau dir die Schleife an.':'Bei '+fmtS(Math.round(r.mis.t/100)*100)+' s sollte die LED '+(r.mis.want?'an':'aus')+' sein, aber sie ist '+(r.mis.got?'an':'aus')+'. Vergleiche mit der gelben Ziel-Zeile.';
+    var why=r.why==='loop'?'Das Programm hängt fest. Schau dir die Schleife an.':'Bei '+fmtS(Math.round(r.mis.t/100)*100)+' s sollte die '+(r.mis.k&&r.mis.k!=='L'?PNA[r.mis.k]+' ':'')+'LED '+(r.mis.want?'an':'aus')+' sein, aber sie ist '+(r.mis.got?'an':'aus')+'. Vergleiche mit '+(A.leds?'den Ziel-Zeilen.':'der gelben Ziel-Zeile.');
     if(r.badId){var b1=$('c'+r.badId);if(b1)b1.classList.add('bad');var b2=$('p'+r.badId);if(b2)b2.classList.add('bad')}
     say('lTxt','lImg',why,'think');
     $('msg').textContent=fails>=2?'Tipp: Tippe auf „💡 Tipp“, dann helfe ich dir weiter.':'Tippe im Code auf eine Stelle, ändere sie und teste noch einmal.';
@@ -1107,7 +1159,7 @@ function staticList(list){
       hd.innerHTML=(n.t==='rep'?'Wiederhole '+n.n+'×':n.t==='whl'?'Solange '+CONDS[n.c]:'Wenn '+(n.c==='down'?'der Taster gedrückt ist':n.c==='up'?'der Taster nicht gedrückt ist':CONDS[n.c]))+en(n.t);
       var bd=document.createElement('div');bd.className='bd';bd.appendChild(staticList(n.body));
       c.appendChild(hd);c.appendChild(bd);st.appendChild(c);
-    }else{var b=document.createElement('div');b.className='blk '+def.c;b.id='ls'+n.id;b.innerHTML=(n.t==='dw'?'LED '+(n.v==='HIGH'?'an (HIGH)':'aus (LOW)'):n.t==='dl'?'⏱ warten '+n.ms+' ms':def.t)+en(n.t);st.appendChild(b)}
+    }else{var b=document.createElement('div');b.className='blk '+def.c;b.id='ls'+n.id;b.innerHTML=(n.t==='dw'?(n.p?PNL[n.p]+' ':'LED ')+(n.v==='HIGH'?'an (HIGH)':'aus (LOW)'):n.t==='dl'?'⏱ warten '+n.ms+' ms':def.t)+en(n.t);st.appendChild(b)}
   });
   return st;
 }
@@ -1120,9 +1172,9 @@ function showLesson(key){
   var host=$('leMini');host.innerHTML='';
   $('lesson').classList.add('on');
   if(le.ard){
-    host.innerHTML='<div class="lboard">'+boardHTML(le.ard,'l')+'</div>';boardSet('l',0,0);
+    host.innerHTML='<div class="lboard">'+boardHTML(le.ard,'l')+'</div>';boardSet('l',zeroL(le.ard),0);
     var rA=run(le,lp);
-    async function playL(){$('lePlay').disabled=true;boardSet('l',0,0);boardHead('l',le.ard,0);var u=$('lUserG');if(u)u.innerHTML='';
+    async function playL(){$('lePlay').disabled=true;boardSet('l',zeroL(le.ard),0);boardHead('l',le.ard,0);var u=$('lUserG');if(u)u.innerHTML='';
       await playArd(rA,le.ard,'l',function(){return my===lessonRun&&$('lesson').classList.contains('on')},function(id,on){var e=document.getElementById('ls'+id);if(e)e.classList[on?'add':'remove']('run')});
       $('lePlay').disabled=false;$('lePlay').textContent='▶ Nochmal zeigen'}
     $('lePlay').textContent='▶ Beispiel zeigen';$('lePlay').disabled=false;
