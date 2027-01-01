@@ -205,7 +205,7 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
 .code .kw{color:#FFB366}.code .fn{color:#7CC4FF}.code .cmt{color:#8FA0C8;font-weight:500}
 code.ex{background:#1E2230;color:#E6EAF5;border-radius:6px;padding:1px 6px;font:700 13px ui-monospace,Menlo,Consolas,monospace}
 .fixpap #vCode{display:none!important}
-#board{display:none;width:100%}.ardmode #board{display:block}.ardmode #grid,.ardmode #tg,.ardmode #carry{display:none}
+#grid[hidden]{display:none!important}#board{display:none;width:100%}.ardmode #board{display:block}.ardmode #grid,.ardmode #tg,.ardmode #carry{display:none}
 .brd{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}.brd text{font:700 11px Inter,system-ui,sans-serif}
 .brd .glow{opacity:0;transition:opacity .08s}.brd .led{transition:fill .08s}
 .tlb{font:700 10px Inter,system-ui,sans-serif;fill:#333}
@@ -636,7 +636,7 @@ function csFor(cols){
 function buildGrid(lv){
   var PP=parse(lv),g=PP.g,rows=g.length,cols=g[0].length,cs=csFor(cols);
   ang=0;lastPos='';
-  var el=$('grid');el.innerHTML='';el.className='grid'+(mode3?' view3d':'');el.style.setProperty('--cs',cs+'px');
+  var el=$('grid');el.hidden=false;el.innerHTML='';el.className='grid'+(mode3?' view3d':'');el.style.setProperty('--cs',cs+'px');
   $('tg').textContent=mode3?'2D':'3D';$('tg').setAttribute('aria-label',mode3?'Zur 2D-Ansicht wechseln':'Zur 3D-Ansicht wechseln');
   if(!mode3){
     el.style.width=cs*cols+'px';el.style.height=cs*rows+'px';el.style.display='block';
@@ -991,18 +991,31 @@ $('go').onclick=async function(){
 function segsOf(fn,D){var o=[],st=0,v=fn(0);for(var t=25;t<D;t+=25){var x=fn(t);if(x!==v){if(v)o.push([st,t-25+25]);st=t;v=x}}if(v)o.push([st,D]);return o}
 function fmtS(ms){return (ms/1000).toString().replace('.',',')}
 function boardHTML(A,px){
-  var hb=!!A.btn,H=hb?150:122;
-  var s='<svg class="brd" viewBox="0 0 320 '+H+'" role="img" aria-label="Mikrocontroller-Brett mit LED'+(hb?' und Taster':'')+'"><rect x="4" y="4" width="312" height="'+(H-8)+'" rx="14" fill="#1F7A5C" stroke="#0d3b2c" stroke-width="3"/>'
-   +'<rect x="16" y="20" width="64" height="'+(hb?96:70)+'" rx="6" fill="#222"/><text x="48" y="'+(hb?72:58)+'" fill="#fff" text-anchor="middle">Chip</text>'
-   +'<rect x="80" y="38" width="10" height="14" fill="#E6C34A"/><text x="94" y="31" fill="#fff">Pin 13</text>'
-   +'<path d="M90 45L128 45" stroke="#E6C34A" stroke-width="3" fill="none"/>'
-   +'<rect x="128" y="38" width="44" height="14" rx="3" fill="#D9B26B" stroke="#222" stroke-width="1.5"/><text x="150" y="68" fill="#fff" text-anchor="middle" style="font-size:10px">Widerstand</text>'
-   +'<path d="M172 45L198 45" stroke="#E6C34A" stroke-width="3" fill="none"/>'
-   +'<circle id="'+px+'Glow" class="glow" cx="214" cy="45" r="30" fill="#FFE066"/>'
-   +'<circle id="'+px+'Led" class="led" cx="214" cy="45" r="15" fill="#6b2f2f" stroke="#222" stroke-width="2.5"/><text x="214" y="82" fill="#fff" text-anchor="middle">LED</text>'
-   +'<path d="M229 45L270 45L270 '+(hb?100:96)+'" stroke="#E6C34A" stroke-width="3" fill="none"/><text x="270" y="'+(hb?112:108)+'" fill="#fff" text-anchor="middle" style="font-size:10px">GND (Minus)</text>';
-  if(hb)s+='<rect x="80" y="94" width="10" height="14" fill="#E6C34A"/><text x="94" y="120" fill="#fff">Pin 2</text><path d="M90 101L176 101" stroke="#E6C34A" stroke-width="3" fill="none"/>'
-   +'<rect id="'+px+'Btn" x="176" y="86" width="30" height="30" rx="6" fill="#ddd" stroke="#222" stroke-width="2.5"/><circle id="'+px+'BtnK" cx="191" cy="101" r="8" fill="#c0392b" stroke="#222" stroke-width="2"/><text x="191" y="134" fill="#fff" text-anchor="middle">Taster</text>';
+  var hb=!!A.btn,H=190;
+  function hx(c){return 24+14*c}
+  function wire(d,col){return '<path d="'+d+'" stroke="'+col+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>'}
+  function res(x1,x2,y,cols,lab){var m=(x1+x2)/2;var bd=cols.map(function(c,i){return '<rect x="'+(m-14+i*9)+'" y="'+(y-6)+'" width="4" height="12" fill="'+c+'"/>'}).join('');
+    return '<path d="M'+x1+' '+y+'L'+(m-20)+' '+y+'M'+(m+20)+' '+y+'L'+x2+' '+y+'" stroke="#888" stroke-width="2"/><rect x="'+(m-22)+'" y="'+(y-7)+'" width="44" height="14" rx="6" fill="#E3C79A" stroke="#8a6d3b" stroke-width="1.2"/>'+bd+'<text x="'+m+'" y="'+(y+21)+'" text-anchor="middle" style="font-size:9px" fill="#333">'+lab+'</text>'}
+  var s='<svg class="brd" viewBox="0 0 320 '+H+'" role="img" aria-label="Arduino Uno auf einem Steckbrett mit LED, Widerstand'+(hb?', Taster':'')+' und Kabeln">'
+   +'<rect x="8" y="4" width="304" height="76" rx="8" fill="#0B7A8C" stroke="#064a55" stroke-width="2.5"/>'
+   +'<rect x="8" y="14" width="34" height="34" fill="#C9CED6" stroke="#666" stroke-width="2"/><text x="25" y="35" text-anchor="middle" style="font-size:8px" fill="#333">USB</text>'
+   +'<rect x="110" y="20" width="70" height="26" rx="2" fill="#222"/><text x="145" y="37" fill="#fff" text-anchor="middle" style="font-size:9px">Chip</text>'
+   +'<text x="245" y="30" fill="#fff" text-anchor="middle" style="font-size:10px">Arduino Uno</text>';
+  [[36,'5V'],[76,'GND'],[222,'GND'],[236,'13']].concat(hb?[[296,'2']]:[]).forEach(function(p){s+='<rect x="'+(p[0]-4)+'" y="72" width="8" height="8" fill="#111"/><text x="'+p[0]+'" y="66" fill="#fff" text-anchor="middle" style="font-size:8px">'+p[1]+'</text>'});
+  s+='<rect x="8" y="88" width="304" height="98" rx="6" fill="#F3ECDD" stroke="#b9ad93" stroke-width="2.5"/><rect x="14" y="138" width="292" height="6" fill="#d8ceb4"/>';
+  var ys=[106,118,130,152,164,176];
+  for(var c=0;c<20;c++)ys.forEach(function(y){s+='<rect x="'+(hx(c)-2)+'" y="'+(y-2)+'" width="4" height="4" fill="#6f6550"/>'});
+  s+=wire('M236 76C236 92 248 92 248 106','#F39C12')+wire('M76 76C76 100 164 96 164 118','#222');
+  s+=res(hx(11),hx(16),130,['#C0392B','#C0392B','#7B4B1A','#D4AF37'],'220 Ω');
+  s+='<path d="M164 106L164 98M178 106L178 98" stroke="#999" stroke-width="2.5"/>'
+   +'<circle id="'+px+'Glow" class="glow" cx="171" cy="92" r="32" fill="#FFE066"/>'
+   +'<path d="M159 98L159 90A12 12 0 0 1 183 90L183 98Z" id="'+px+'Led" class="led" fill="#6b2f2f" stroke="#222" stroke-width="2.2"/><text x="150" y="96" text-anchor="end" fill="#222" style="font-size:9px">LED</text>';
+  if(hb){
+    s+=wire('M36 76C36 86 262 84 262 106','#C0392B')+wire('M296 76C296 90 276 90 276 106','#E6C200')+wire('M222 76C222 120 220 150 220 176','#222');
+    s+=res(hx(14),hx(18),164,['#7B4B1A','#111','#E67E22','#D4AF37'],'10 kΩ');
+    s+='<rect id="'+px+'Btn" x="255" y="133" width="28" height="18" rx="3" fill="#ddd" stroke="#222" stroke-width="2"/><circle id="'+px+'BtnK" cx="269" cy="142" r="7" fill="#c0392b" stroke="#222" stroke-width="2"/>'
+     +'<path d="M262 130L262 134M276 130L276 134M262 150L262 152M276 150L276 152" stroke="#999" stroke-width="2.5"/><text x="296" y="146" fill="#222" style="font-size:9px" text-anchor="middle">Taster</text>';
+  }
   s+='</svg>';
   var rows=[];if(hb)rows.push(['Taster','Btn']);rows.push(['Ziel: LED','Goal']);rows.push(['Deine LED','User']);
   var RH=20,TH=rows.length*RH+18,X0=78,W=236;
@@ -1018,7 +1031,7 @@ function boardHTML(A,px){
   t+='<rect id="'+px+'Head" x="'+X0+'" y="2" width="2.5" height="'+(rows.length*RH+2)+'" fill="#c0392b"/></svg>';
   return s+t;
 }
-function buildBoard(lv){$('board').innerHTML=boardHTML(lv.ard,'b');resetBoard()}
+function buildBoard(lv){var g0=$('grid');g0.innerHTML='';g0.className='grid';g0.hidden=true;$('board').innerHTML=boardHTML(lv.ard,'b');resetBoard()}
 function boardSet(px,led,btn){
   var l=$(px+'Led'),g=$(px+'Glow');if(l)l.setAttribute('fill',led?'#FFD84D':'#6b2f2f');if(g)g.style.opacity=led?'.85':'0';
   var k=$(px+'BtnK');if(k){k.setAttribute('r',btn?6:8);k.setAttribute('fill',btn?'#7b241c':'#c0392b')}
@@ -1059,7 +1072,7 @@ async function goArd(){
   if(r.ok){say('lTxt','lImg','Die LED macht genau das, was sie soll! Das hast du programmiert!','feiert');confetti();SFX.win();await sleep(2400);if(my!==runId)return;finish(r.blocks)}
   else{
     fails++;SFX.fail();
-    var why=r.why==='loop'?'Das Programm hängt fest. Schau dir die Schleife an.':'Bei '+fmtS(Math.round(r.mis.t/100)*100)+' Sekunden sollte die LED '+(r.mis.want?'an':'aus')+' sein, aber sie ist '+(r.mis.got?'an':'aus')+'. Vergleiche mit der gelben Ziel-Zeile.';
+    var why=r.why==='loop'?'Das Programm hängt fest. Schau dir die Schleife an.':'Bei '+fmtS(Math.round(r.mis.t/100)*100)+' s sollte die LED '+(r.mis.want?'an':'aus')+' sein, aber sie ist '+(r.mis.got?'an':'aus')+'. Vergleiche mit der gelben Ziel-Zeile.';
     if(r.badId){var b1=$('c'+r.badId);if(b1)b1.classList.add('bad');var b2=$('p'+r.badId);if(b2)b2.classList.add('bad')}
     say('lTxt','lImg',why,'think');
     $('msg').textContent=fails>=2?'Tipp: Tippe auf „💡 Tipp“, dann helfe ich dir weiter.':'Tippe im Code auf eine Stelle, ändere sie und teste noch einmal.';
