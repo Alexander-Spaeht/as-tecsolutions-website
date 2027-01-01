@@ -325,7 +325,7 @@ function Dl(ms){return {t:'dl',ms:ms}}
 function Gm(){return {t:'dl',ms:null,ed:'ms'}}
 function If(c,b){return {t:'iff',c:c,body:b}}
 function pat(list,D){var sg=[],t=0;while(t<D){for(var i=0;i<list.length&&t<D;i++){sg.push([t,Math.min(D,t+list[i][0]),list[i][1]]);t+=list[i][0]}}return sg}
-function AX(id,title,intro,ard,kind,ms,ns,pre,sol,hints,lesson){var l=FX(id,6,title,intro,['###'],kind,ns,pre,sol,hints,lesson);l.ard=ard;l.fix.ms=ms;l.fix.conds=['down','up'];l.fix.pins=['R','Y','G'];return l}
+function AX(id,title,intro,ard,kind,ms,ns,pre,sol,hints,lesson){var l=FX(id,6,title,intro,['###'],kind,ns,pre,sol,hints,lesson);l.ard=ard;l.fix.ms=ms;l.fix.conds=['down','up'];l.fix.pins=['R','Y','G'];l.fix.pinbug=kind==='bug'&&!!ard.leds&&!!ard.btn;return l}
 function Gp(){return {t:'gap',ed:'cmd'}}
 function Gn(b){return {t:'rep',n:null,ed:'n',body:b}}
 function Gc(t,b){return {t:t,c:null,ed:'c',body:b}}
@@ -441,8 +441,19 @@ var LEVELS=[
   {D:10000,leds:['R','Y','G'],goals:{R:pat([[2000,1],[3000,0]],10000),G:pat([[2000,0],[2000,1],[1000,0]],10000),Y:pat([[4000,0],[1000,1]],10000)}},'bug',[500,1000,2000,3000],[2],
   [Dp('R','HIGH'),Dl(2000),Dp('R','HIGH'),Dp('G','HIGH'),Dl(2000),Dp('G','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW')],
   [Dp('R','HIGH'),Dl(2000),Dp('R','LOW'),Dp('G','HIGH'),Dl(2000),Dp('G','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW')],
-  ['Vergleiche die Zeilen der roten LED mit der roten Ziel-Zeile.','Rot wird angeschaltet, aber nie ausgeschaltet.','Die zweite Rot-Zeile muss LOW sein.'],'bug')
+  ['Vergleiche die Zeilen der roten LED mit der roten Ziel-Zeile.','Rot wird angeschaltet, aber nie ausgeschaltet.','Die zweite Rot-Zeile muss LOW sein.'],'bug'),
+ AX('f1','Die Fußgängerampel','Normalerweise ist Grün. Drückt jemand den Taster, wird es Gelb, dann Rot, und danach wieder Grün. Die zwei Wartezeiten fehlen. Schau auf die Ziel-Zeilen!',
+  {D:8000,leds:['R','Y','G'],btn:[[0,0],[1500,1],[1800,0],[5500,1],[5800,0]],goals:'auto'},'gap',[500,1000,2000,3000],[2],
+  [Dp('G','HIGH'),If('down',[Dp('G','LOW'),Dp('Y','HIGH'),Gm(),Dp('Y','LOW'),Dp('R','HIGH'),Gm(),Dp('R','LOW')])],
+  [Dp('G','HIGH'),If('down',[Dp('G','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW'),Dp('R','HIGH'),Dl(2000),Dp('R','LOW')])],
+  ['Wie lange leuchtet Gelb, wie lange Rot? Miss es am Zeitstrahl.','Gelb 1 Sekunde, Rot 2 Sekunden.','Erste Lücke 1000 ms, zweite Lücke 2000 ms.'],'btn'),
+ AX('f2','Falsche Farbe','Nach dem Tastendruck leuchtet sofort Rot statt Gelb. Such den Bug! Diesmal steckt er in einem Pin-Namen.',
+  {D:8000,leds:['R','Y','G'],btn:[[0,0],[1500,1],[1800,0],[5500,1],[5800,0]],goals:'auto'},'bug',[500,1000,2000,3000],[2],
+  [Dp('G','HIGH'),If('down',[Dp('G','LOW'),Dp('R','HIGH'),Dl(1000),Dp('Y','LOW'),Dp('R','HIGH'),Dl(2000),Dp('R','LOW')])],
+  [Dp('G','HIGH'),If('down',[Dp('G','LOW'),Dp('Y','HIGH'),Dl(1000),Dp('Y','LOW'),Dp('R','HIGH'),Dl(2000),Dp('R','LOW')])],
+  ['Nach dem Tastendruck soll zuerst Gelb leuchten, nicht Rot.','Schau dir die Zeile nach dem Ausschalten von Grün an.','Dort muss GELB statt ROT stehen.'],'bug')
 ];
+LEVELS.forEach(function(l){if(l.ard&&l.ard.goals==='auto'){var A2=Object.assign({},l.ard,{goals:{R:[],Y:[],G:[]}}),r0=runA({ard:A2},l.sol),g={};l.ard.leds.forEach(function(k){g[k]=segsOf(function(q){return ledAt(r0.evs[k],q)},A2.D).map(function(x){return [x[0],x[1],1]})});l.ard.goals=g}});
 var OLDIDS=['l1','l2','l3','l4','l5','l6','l7','l8','l9','l10','l11','l12'];
 var WORLDS=[
  {w:1,name:'Welt 1: Befehle',desc:'Eins nach dem anderen.'},
@@ -500,7 +511,7 @@ function runA(lv,prog){
   for(var s=25;s<A.D&&!mis;s+=50){for(var ki=0;ki<keys.length;ki++){var kq=keys[ki],w=goalAt(A,s,A.leds?kq:null),g=ledAt(evs[kq],s);if(w!==g){mis={t:s,want:w,got:g,k:kq};break}}}
   if(!mis&&!res.why)res.ok=true;else if(!res.why)res.why='led';
   res.mis=mis;res.ev=ev;res.evs=evs;res.trace=trace;res.blocks=size(prog);
-  if(mis){for(var j=trace.length-1;j>=0;j--){var tt=trace[j];if(tt.t<=mis.t&&!tt.chk){var nn=find(prog,tt.id);if(nn&&((A.leds&&nn.t==='dw'&&nn.p===mis.k)||(!A.leds&&(nn.t==='dw'||nn.t==='dl')))){res.badId=tt.id;break}}}}
+  if(mis){for(var pass=0;pass<2&&!res.badId;pass++)for(var j=trace.length-1;j>=0;j--){var tt=trace[j];if(tt.t<=mis.t&&!tt.chk){var nn=find(prog,tt.id);if(nn&&((pass===0&&A.leds&&nn.t==='dw'&&nn.p===mis.k)||((pass===1||!A.leds)&&(nn.t==='dw'||nn.t==='dl')))){res.badId=tt.id;break}}}}
   return res;
 }
 function runG(lv,prog){
@@ -633,11 +644,11 @@ function find(list,id){for(var i=0;i<list.length;i++){var n=list[i];if(n.id===id
 function removeNode(list,id){for(var i=0;i<list.length;i++){if(list[i].id===id){list.splice(i,1);return true}if(list[i].body&&removeNode(list[i].body,id))return true}return false}
 function parentOf(list,id,par){for(var i=0;i<list.length;i++){if(list[i].id===id)return par||null;if(list[i].body){var r=parentOf(list[i].body,id,list[i].id);if(r!==undefined)return r}}return undefined}
 function snapshotProg(){hist.push(JSON.stringify(prog))}
-function markAll(list){list.forEach(function(n){n.ed=n.t==='dw'?'v':n.t==='dl'?'ms':!BLOCKS[n.t].cont?'cmd':n.t==='rep'?'n':'c';if(n.body)markAll(n.body)})}
+function markAll(list,pb){list.forEach(function(n){n.ed=n.t==='dw'?(pb?'p':'v'):n.t==='dl'?'ms':!BLOCKS[n.t].cont?'cmd':n.t==='rep'?'n':'c';if(n.body)markAll(n.body,pb)})}
 function openLevel(i){
   cur=i;view='blk';prog=[];active=null;hist=[];busy=false;fails=0;hintN=0;selChip=null;
   var fx=LEVELS[i].fix;document.body.classList.toggle('fixmode',!!fx);document.body.classList.toggle('ardmode',!!LEVELS[i].ard);$('go').textContent=fx?'▶ Testen':'▶ Start';
-  if(fx){prog=JSON.parse(JSON.stringify(fx.pre));assignIds(prog,'f');if(fx.all)markAll(prog);view=fx.kind==='pap'?'pap':'code'}
+  if(fx){prog=JSON.parse(JSON.stringify(fx.pre));assignIds(prog,'f');if(fx.all)markAll(prog,fx.pinbug);view=fx.kind==='pap'?'pap':'code'}
   document.body.classList.toggle('fixpap',!!fx&&fx.kind==='pap');
   $('home').style.display='none';$('lvl').classList.add('on');document.querySelector('main').classList.add('wide');
   var lv=LEVELS[i];$('lTitle').textContent='Level '+(i+1)+' · '+lv.title;
@@ -1039,7 +1050,7 @@ function boardHTML(A,px){
   }
   s+='</svg>';
   if(A.leds)s=boardMulti(A,px);
-  var rows=[];if(A.leds){rows=[['Rot','R'],['Gelb','Y'],['Grün','G']]}else{if(hb)rows.push(['Taster','Btn']);rows.push(['Ziel: LED','Goal']);rows.push(['Deine LED','User'])}
+  var rows=[];if(A.leds){if(A.btn)rows.push(['Taster','Btn']);rows.push(['Rot','R'],['Gelb','Y'],['Grün','G'])}else{if(hb)rows.push(['Taster','Btn']);rows.push(['Ziel: LED','Goal']);rows.push(['Deine LED','User'])}
   var RH=20,TH=rows.length*RH+18,X0=78,W=236;
   var t='<svg class="brd" viewBox="0 0 320 '+TH+'" role="img" aria-label="Zeitstrahl: Taster, Ziel und deine LED"><defs><clipPath id="'+px+'Clip"><rect id="'+px+'ClipR" x="'+X0+'" y="0" width="0" height="'+TH+'"/></clipPath></defs>';
   rows.forEach(function(r,i){
@@ -1062,7 +1073,7 @@ function boardMulti(A,px){
    +'<rect x="8" y="4" width="304" height="76" rx="8" fill="#0B7A8C" stroke="#064a55" stroke-width="2.5"/>'
    +'<rect x="8" y="14" width="34" height="34" fill="#C9CED6" stroke="#666" stroke-width="2"/><text x="25" y="35" text-anchor="middle" style="font-size:8px" fill="#333">USB</text>'
    +'<rect x="190" y="20" width="70" height="26" rx="2" fill="#222"/><text x="225" y="37" fill="#fff" text-anchor="middle" style="font-size:9px">Chip</text><text x="285" y="30" fill="#fff" text-anchor="middle" style="font-size:9px">Uno</text>';
-  [[40,'GND',0],[110,'13',0],[140,'12',0],[170,'11',0]].forEach(function(p){s+='<rect x="'+(p[0]-4)+'" y="72" width="8" height="8" fill="#111"/><text x="'+p[0]+'" y="66" fill="#fff" text-anchor="middle" style="font-size:8px">'+p[1]+'</text>'});
+  var hb=!!A.btn;[[40,'GND',0],[110,'13',0],[140,'12',0],[170,'11',0]].concat(hb?[[230,'5V',0],[262,'GND',0],[296,'2',0]]:[]).forEach(function(p){s+='<rect x="'+(p[0]-4)+'" y="72" width="8" height="8" fill="#111"/><text x="'+p[0]+'" y="66" fill="#fff" text-anchor="middle" style="font-size:8px">'+p[1]+'</text>'});
   s+='<rect x="8" y="88" width="304" height="98" rx="6" fill="#F3ECDD" stroke="#b9ad93" stroke-width="2.5"/><rect x="14" y="138" width="292" height="6" fill="#d8ceb4"/>';
   [106,118,130,152,164,176].forEach(function(y){for(var c=0;c<20;c++)s+='<rect x="'+(hx(c)-2)+'" y="'+(y-2)+'" width="4" height="4" fill="#6f6550"/>'});
   var G=[['R',1],['Y',7],['G',13]];
@@ -1075,6 +1086,12 @@ function boardMulti(A,px){
      +'<circle id="'+px+'Glow'+k+'" class="glow" cx="'+((hx(b)+hx(b+1))/2)+'" cy="92" r="28" fill="'+CO[k][1]+'"/>'
      +'<path d="M'+(hx(b)-5)+' 98L'+(hx(b)-5)+' 90A'+12+' 12 0 0 1 '+(hx(b+1)+5)+' 90L'+(hx(b+1)+5)+' 98Z" id="'+px+'Led'+k+'" class="led" data-off="'+CO[k][0]+'" data-on="'+CO[k][1]+'" fill="'+CO[k][0]+'" stroke="#222" stroke-width="2.2"/>'
      +'<text x="'+m+'" y="152" text-anchor="middle" style="font-size:9px" fill="#333">220 Ω</text>'});
+  if(hb){
+    s+=wire('M230 76C230 90 248 88 248 106','#C0392B')+wire('M296 76C296 90 276 90 276 106','#E6C200')+wire('M262 76C262 110 220 140 220 176','#222');
+    var rx1=hx(14),rx2=hx(18),rm=(rx1+rx2)/2;
+    s+='<path d="M'+rx1+' 176L'+(rm-18)+' 176M'+(rm+18)+' 176L'+rx2+' 176" stroke="#888" stroke-width="2"/><rect x="'+(rm-18)+'" y="169" width="36" height="14" rx="6" fill="#E3C79A" stroke="#8a6d3b" stroke-width="1.2"/>'+['#7B4B1A','#111','#E67E22','#D4AF37'].map(function(c,i){return '<rect x="'+(rm-12+i*8)+'" y="170" width="3.5" height="12" fill="'+c+'"/>'}).join('')+'<text x="'+(rx1-8)+'" y="180" text-anchor="end" style="font-size:9px" fill="#333">10 kΩ</text>';
+    s+='<rect id="'+px+'Btn" x="242" y="145" width="40" height="18" rx="3" fill="#ddd" stroke="#222" stroke-width="2"/><circle id="'+px+'BtnK" cx="262" cy="154" r="7" fill="#c0392b" stroke="#222" stroke-width="2"/><path d="M248 140L248 146M276 140L276 146M248 162L248 164M276 162L276 164" stroke="#999" stroke-width="2.5"/><text x="300" y="158" fill="#222" style="font-size:9px" text-anchor="middle">Taster</text>';
+  }
   return s+'</svg>';
 }
 function buildBoard(lv){var g0=$('grid');g0.innerHTML='';g0.className='grid';g0.hidden=true;$('board').innerHTML=boardHTML(lv.ard,'b');resetBoard()}
@@ -1093,7 +1110,7 @@ function ledsAt(r,A,vt){if(!A.leds)return ledAt(r.ev,vt);var o={};A.leds.forEach
 function resetBoard(){var A=LEVELS[cur].ard;boardSet('b',zeroL(A),0);boardHead('b',A,0);var u=$('bUserG');if(u)u.innerHTML=''}
 function drawUser(px,A,ev,col,r){
   var u=$(px+'UserG');if(!u)return;
-  if(A.leds){var hh='',X1=78,W1=236;A.leds.forEach(function(k,i){var y=i*20+4+10;segsOf(function(q){return ledAt(r.evs[k],q)},A.D).forEach(function(g){hh+='<rect x="'+(X1+W1*g[0]/A.D)+'" y="'+y+'" width="'+Math.max(1,W1*(g[1]-g[0])/A.D)+'" height="5" rx="2" fill="'+{R:'#C0392B',Y:'#B8860B',G:'#1E8449'}[k]+'"/>'})});u.innerHTML=hh;return}
+  if(A.leds){var hh='',X1=78,W1=236;A.leds.forEach(function(k,i){var y=(i+(A.btn?1:0))*20+4+10;segsOf(function(q){return ledAt(r.evs[k],q)},A.D).forEach(function(g){hh+='<rect x="'+(X1+W1*g[0]/A.D)+'" y="'+y+'" width="'+Math.max(1,W1*(g[1]-g[0])/A.D)+'" height="5" rx="2" fill="'+{R:'#C0392B',Y:'#B8860B',G:'#1E8449'}[k]+'"/>'})});u.innerHTML=hh;return}
 var X0=78,W=236,y=(A.btn?2:1)*20+5,h='';
   segsOf(function(q){return ledAt(ev,q)},A.D).forEach(function(g){h+='<rect x="'+(X0+W*g[0]/A.D)+'" y="'+y+'" width="'+Math.max(1,W*(g[1]-g[0])/A.D)+'" height="14" rx="2" fill="'+(col||'#FF9A3C')+'"/>'});
   u.innerHTML=h;
