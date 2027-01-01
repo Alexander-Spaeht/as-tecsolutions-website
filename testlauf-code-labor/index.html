@@ -211,6 +211,11 @@ code.ex{background:#1E2230;color:#E6EAF5;border-radius:6px;padding:1px 6px;font:
 .gp.gap{background:#FFE066;color:#1b1b1b;border-style:solid}.gp.sel{outline:3px solid #fff;box-shadow:0 0 0 6px #1E4FB0}
 .chs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.chh{flex-basis:100%;margin:6px 0 0;font-weight:700;color:#555}
 .opt{font:inherit;font-weight:800;font-size:15px;border:3px solid var(--d);background:#fff;border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer}
+.pz{display:flex;gap:6px;justify-content:flex-end;margin:0 0 6px}.pz button{font:inherit;font-weight:800;font-size:14px;border:3px solid var(--d);background:#fff;border-radius:10px;padding:2px 10px;min-height:38px;cursor:pointer}
+@media (max-width:759px){
+ .ctl{position:sticky;bottom:0;z-index:20;background:linear-gradient(rgba(243,244,246,0),#F3F4F6 28%);padding:14px 0 calc(8px + env(safe-area-inset-bottom));margin-top:6px}
+ .vt button{flex:1;white-space:nowrap;font-size:13px;padding:4px 4px;min-height:42px}
+}
 </style>
 </head>
 <body>
@@ -394,8 +399,8 @@ var LESSONS={
  while:{en:'while = solange · eine while-loop wiederholt, solange etwas stimmt',title:'Solange',pose:'idea',text:'„Solange der Weg frei ist“ wiederholt, bis ich vor einer Wand stehe. Ich muss gar nicht zählen!',map:['########','#S....L#','########'],dir:1,prog:[whl([F]),Pr]},
  if:{en:'if = wenn · die Prüfung heißt condition (Bedingung)',title:'Wenn',pose:'think',text:'„Wenn“ prüft etwas. Nur wenn es stimmt, mache ich das im Block. Hier: Nur wenn eine Batterie liegt, nehme ich sie.',map:['########','#S..B.L#','########'],dir:1,prog:[whl([iff([P]),F]),Pr]},
  papw:{en:'flowchart = Ablaufplan · process = Befehl · decision = Verzweigung',title:'Im Ablaufplan arbeiten',pose:'clip',text:'Jetzt baust du direkt im Ablaufplan. Die gelben Formen sind noch leer. Tippe darauf und wähle aus. Ein Rechteck ist ein Befehl, eine Raute ist eine Frage mit Ja oder Nein.',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]},
- gap:{en:'gap = Lücke · option = Auswahl',title:'Lücken im Code',pose:'idea',text:'Jetzt lesen wir Code! Manchmal fehlt ein Stück. Tippe auf die gelbe Lücke und such das richtige Stück aus. Hier fehlt zum Beispiel die Zahl: Wie oft muss ich gehen?',map:['######','#S..L#','######'],dir:1,prog:[rep(3,[F]),Pr]},
- bug:{en:'bug = Fehler im Programm · debugging = Fehler suchen und beheben',title:'Der Bug',pose:'think',text:'Ein Fehler im Programm heißt Bug, das ist englisch für Käfer. Starte das Programm und schau, wo ich stolpere. Die Zeile leuchtet rot. Der Fehler steckt dort oder kurz davor. Tippe auf die Stelle und ändere sie.',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]}
+ gap:{en:'gap = Lücke · option = Auswahl',title:'Lücken im Code',pose:'laptop',text:'Jetzt lesen wir Code! Manchmal fehlt ein Stück. Tippe auf die gelbe Lücke und such das richtige Stück aus. Hier fehlt zum Beispiel die Zahl: Wie oft muss ich gehen?',map:['######','#S..L#','######'],dir:1,prog:[rep(3,[F]),Pr]},
+ bug:{en:'bug = Fehler im Programm · debugging = Fehler suchen und beheben',title:'Der Bug',pose:'lupe',text:'Ein Fehler im Programm heißt Bug, das ist englisch für Käfer. Starte das Programm und schau, wo ich stolpere. Die Zeile leuchtet rot. Der Fehler steckt dort oder kurz davor. Tippe auf die Stelle und ändere sie.',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]}
 };
 function size(arr){var n=0;arr.forEach(function(s){n++;if(s.body)n+=size(s.body)});return n}
 LEVELS.forEach(function(l){l.par=size(l.sol)});
@@ -463,8 +468,8 @@ function save(){store.set('tl-code',JSON.stringify(S))}
 function $(i){return document.getElementById(i)}
 function sh(n){var s='';for(var i=0;i<3;i++)s+=i<n?'★':'<span class="off">★</span>';return s}
 function total(){var t=0;for(var k in S.stars)t+=S.stars[k];return t}
-var POSES={winkt:'Mr. Tec grüßt',look:'Neugierig',think:'Nachdenklich',idea:'Geistesblitz',clip:'Der Erklärer',feiert:'Jubel!'};
-var COST={winkt:0,look:5,think:8,idea:10,clip:12,feiert:15};
+var POSES={winkt:'Mr. Tec grüßt',look:'Neugierig',think:'Nachdenklich',idea:'Geistesblitz',clip:'Der Erklärer',feiert:'Jubel!',ueber:'Uups, überrascht!',daumen:'Doppelt Daumen hoch',laptop:'Mr. Tec am Laptop',platine:'Platine in der Hand',lupe:'Der Detektiv'};
+var COST={winkt:0,look:20,think:35,idea:50,clip:60,ueber:70,daumen:80,feiert:90,laptop:100,platine:110,lupe:120};
 function say(el,img,t,p){$(el).textContent=t;var im=$(img);im.src='assets/tec-'+p+'.webp';im.style.transform=p==='look'?'scaleX(-1)':''}
 /* ---------- Ton (Synthesizer, keine Dateien) ---------- */
 var AC=null,muted=store.get('tl-code-mute')==='1';
@@ -544,7 +549,7 @@ function openLevel(i){
   document.body.classList.toggle('fixpap',!!fx&&fx.kind==='pap');
   $('home').style.display='none';$('lvl').classList.add('on');document.querySelector('main').classList.add('wide');
   var lv=LEVELS[i];$('lTitle').textContent='Level '+(i+1)+' · '+lv.title;
-  say('lTxt','lImg',lv.intro,'clip');$('msg').textContent='';
+  say('lTxt','lImg',lv.intro,lv.fix?(lv.fix.kind==='bug'?'lupe':'laptop'):'clip');$('msg').textContent='';
   $('hint').classList.remove('pulse');$('hint').textContent='💡 Tipp';
   $('lessonBtn').style.display=lv.lesson?'':'none';
   buildGrid(lv);buildPal(lv);renderProg();window.scrollTo(0,0);
@@ -681,6 +686,7 @@ var PL={gap:'❓ Lücke',fwd:'vorwärts gehen',left:'links drehen',right:'rechts
 var PF={gap:'#FFF3B0',fwd:'#CFE0FF',left:'#CFE0FF',right:'#CFE0FF',pick:'#CDEFD6',press:'#CDEFD6'};
 function dq(n){return n.t==='rep'?['Zähler < '+(n.n==null?'?':n.n)+' ?']:n.c==='frei'?['Weg frei ?']:n.c==='batt'?['Batterie hier ?']:['? ?']}
 function pext(list){var l=90,r=90;list.forEach(function(n){if(BLOCKS[n.t].cont){var b=n.body.length?pext(n.body):{l:80,r:80};var ll=Math.max(100,b.l)+(n.t==='iff'?22:24),rr=Math.max(100,b.r)+24;l=Math.max(l,ll);r=Math.max(r,rr)}});return{l:l,r:r}}
+var papZoom=(function(){var z=parseFloat(localStorage.getItem('tl-code-pz'));return z>=.5&&z<=1.3?z:(window.innerWidth<760?.75:1)})();
 function papSVG(){
   var o=[];var G=26;
   function ar(x,y1,y2){o.push('<path class="pl" d="M'+x+' '+y1+'L'+x+' '+y2+'" marker-end="url(#pa)"/>')}
@@ -710,7 +716,7 @@ function papSVG(){
   term('Start',cx,6,'pStart');ar(cx,42,42+G);
   var yb=list(prog,cx,42+G);ar(cx,yb,yb+G);term('Ende',cx,yb+G,'pEnd');
   var H=yb+G+36+8;
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" role="img" aria-label="Ablaufplan deines Programms"><defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>'+o.join('')+'</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+Math.round(W*papZoom)+'" role="img" aria-label="Ablaufplan deines Programms"><defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>'+o.join('')+'</svg>';
 }
 function legSVG(k){
   var m='<defs><marker id="pa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs>';
@@ -759,7 +765,9 @@ function chooserHTML(){
   return '<div class="chs"><p class="chh">Wähle das Richtige:</p>'+o.join('')+'</div>';
 }
 $('pap').addEventListener('click',function(e){
-  if(busy)return;var g=e.target.closest('.gp');
+  if(busy)return;var zb=e.target.closest('.pzb');
+  if(zb){papZoom=Math.max(.5,Math.min(1.3,Math.round((papZoom+parseFloat(zb.dataset.d))*100)/100));try{localStorage.setItem('tl-code-pz',String(papZoom))}catch(x){}SFX.ui();renderProg();return}
+  var g=e.target.closest('.gp');
   if(g){selChip=selChip===g.dataset.id?null:g.dataset.id;SFX.ui();renderProg();return}
   var pn=e.target.closest('.pn.ed');
   if(pn){selChip=selChip===pn.dataset.id?null:pn.dataset.id;SFX.ui();renderProg();return}
@@ -780,7 +788,7 @@ function renderProg(){
   if(an)$('out').textContent='✔ '+({rep:'Wiederhole',whl:'Solange',iff:'Wenn'}[an.t])+'-Block abschließen – im Programm weiter';
   [['vBlk','blk'],['vPap','pap'],['vCode','code']].forEach(function(p){$(p[0]).classList.toggle('on',view===p[1]);$(p[0]).setAttribute('aria-selected',String(view===p[1]))});
   $('pap').hidden=view==='blk';$('root').style.display=view==='blk'?'none':'none';$('root').style.display=view==='blk'?'':'none';
-  if(view!=='blk'){$('out').style.display='none';$('pap').innerHTML=view==='pap'?chooserHTML()+papSVG()+legend():chooserHTML()+codeHTML()+codeLegend();$('cnt').textContent=prog.length?'('+size(prog)+' Bausteine)':'';return}
+  if(view!=='blk'){$('out').style.display='none';$('pap').innerHTML=view==='pap'?chooserHTML()+'<div class="pz"><button class="pzb" data-d="-0.15" aria-label="Plan verkleinern">🔍 −</button><button class="pzb" data-d="0.15" aria-label="Plan vergrößern">🔍 +</button></div>'+papSVG()+legend():chooserHTML()+codeHTML()+codeLegend();$('cnt').textContent=prog.length?'('+size(prog)+' Bausteine)':'';return}
   var root=$('root');root.innerHTML='';root.className='root'+(active?'':' act');
   root.onclick=function(e){if(e.target===root){active=null;renderProg()}};
   if(!prog.length){root.innerHTML='<div class="empty">Tippe unten auf Bausteine, um dein Programm zu legen.</div>'}
@@ -876,7 +884,7 @@ $('go').onclick=async function(){
     var why={wall:'Aua, da ist eine Wand! Schau dir den roten Baustein an.',need:'Die Lampe braucht noch mehr Batterien. Hast du alle eingesammelt?',nolamp:'Hier ist keine Lampe. Ich muss erst zur Lampe gehen.',loop:'Das dauert zu lange – mein Programm hört nie auf. Schau dir die Schleife an.',end:'Mein Programm ist zu Ende, aber die Lampe ist noch aus. Was fehlt noch?'}[r.why];
     var lt=r.trace.length?r.trace[r.trace.length-1].id:null,eb=lt&&$('e'+lt);
     if(lt&&(r.why==='wall'||r.why==='need'||r.why==='nolamp')){if(eb)eb.classList.add('bad');var pb=$('p'+lt);if(pb)pb.classList.add('bad');var cb=$('c'+lt);if(cb)cb.classList.add('bad')}
-    if(LEVELS[cur].fix)why=why.replace('den roten Baustein','die rote Zeile');say('lTxt','lImg',why,'think');
+    if(LEVELS[cur].fix)why=why.replace('den roten Baustein','die rote Zeile');say('lTxt','lImg',why,r.why==='wall'?'ueber':'think');
     $('msg').textContent=fails>=2?'Tipp: Tippe auf „💡 Tipp“, dann helfe ich dir weiter.':(LEVELS[cur].fix?'Tippe im Code auf eine Stelle, ändere sie und teste noch einmal.':'Du kannst Bausteine mit Antippen entfernen, oder mit „Zurück“ den letzten Schritt rückgängig machen.');
     if(fails>=2)$('hint').classList.add('pulse');
   }
@@ -889,7 +897,7 @@ function finish(blocks){
   $('mReward').textContent=gain>0?'+'+gain+' Funken ⚡':stars>=3?'Du hast schon alle Sterne – super!':(lv.fix?'Schon mal geschafft – schaffst du es gleich beim ersten Test?':'Schon mal geschafft – versuch es mit weniger Bausteinen!');
   $('mTip').textContent=lv.fix?(stars===3?'Gleich beim ersten Test richtig. Starke Leistung!':'Du hast '+(fails+1)+' Tests gebraucht. Gleich beim ersten Mal gibt es 3 Sterne.'):(stars===3?'Perfekt! Kürzer geht es kaum.':'Du hast '+blocks+' Bausteine gebraucht. Mit '+lv.par+' oder weniger gibt es 3 Sterne.');
   $('mNext').style.display=cur<LEVELS.length-1?'':'none';
-  $('modal').classList.add('on');$('mNext').focus();
+  $('mImg').src='assets/tec-'+(stars>=3?'daumen':'feiert')+'.webp';$('modal').classList.add('on');$('mNext').focus();
   for(var s2=0;s2<stars;s2++)(function(k){setTimeout(function(){SFX.star()},k*220)})(s2);
 }
 function toMap(){runId++;busy=false;$('modal').classList.remove('on');$('lesson').classList.remove('on');$('lvl').classList.remove('on');document.querySelector('main').classList.remove('wide');$('home').style.display='';renderHome();window.scrollTo(0,0)}
