@@ -204,6 +204,8 @@ body{min-height:100vh;background:linear-gradient(#EAF2FB,#F3F4F6 40%)}
 .cl.run{background:#FFE066;color:#1b1b1b}.cl.run .no{color:#7a6a1a}.cl.run .kw,.cl.run .fn,.cl.run .cmt{color:#1b1b1b}.cl.bad{background:#ff9d96;color:#1b1b1b}
 .code .kw{color:#FFB366}.code .fn{color:#7CC4FF}.code .cmt{color:#8FA0C8;font-weight:500}
 code.ex{background:#1E2230;color:#E6EAF5;border-radius:6px;padding:1px 6px;font:700 13px ui-monospace,Menlo,Consolas,monospace}
+.fixpap #vCode{display:none!important}
+.pn.ed{cursor:pointer}.pn.ed .sh{stroke-dasharray:7 4}.pn.sel .sh{stroke:#1E4FB0;stroke-width:5;stroke-dasharray:none}
 .fixmode #pal,.fixmode #undo,.fixmode #clr,.fixmode #vBlk,.fixmode #out{display:none!important}
 .gp{font:inherit;background:#3B4466;color:#fff;border:2px dashed #FFD24D;border-radius:8px;padding:0 7px;cursor:pointer;min-height:28px}
 .gp.gap{background:#FFE066;color:#1b1b1b;border-style:solid}.gp.sel{outline:3px solid #fff;box-shadow:0 0 0 6px #1E4FB0}
@@ -257,7 +259,7 @@ code.ex{background:#1E2230;color:#E6EAF5;border-radius:6px;padding:1px 6px;font:
    <div class="rc">
     <div class="prog"><div class="vt" role="tablist"><button id="vBlk" class="on" role="tab" aria-selected="true">🧩 Bausteine</button><button id="vPap" role="tab" aria-selected="false">🗺️ Ablaufplan</button><button id="vCode" role="tab" aria-selected="false">⌨️ Code</button></div><h4>Dein Programm <span id="cnt"></span></h4><button class="btn" id="out" style="display:none;margin:0 0 8px;padding:6px 12px">✔ Block abschließen – im Programm weiter</button><div class="root act" id="root"></div><div id="pap" hidden></div></div>
     <div class="pal" id="pal" role="group" aria-label="Bausteine"></div>
-    <div class="ctl"><button class="btn g" id="go">▶ Start</button><button class="btn" id="undo">↶ Zurück</button><button class="btn" id="clr">🗑 Leeren</button><button class="btn" id="spd" aria-label="Geschwindigkeit">🐢 Langsam</button></div>
+    <div class="ctl"><button class="btn g" id="go">▶ Start</button><button class="btn" id="undo">↶ Zurück</button><button class="btn" id="clr">🗑 Leeren</button></div>
    </div>
   </div>
  </div>
@@ -347,6 +349,9 @@ var LEVELS=[
  L('l12',4,'Meisterprüfung','Zwei Gänge mit Batterien. Setze alles ein, was du gelernt hast!',
   ['########','#S.B.B.#','######.#','#L.B...#','########'],1,B4,[whl([iff([P]),F]),R,whl([F]),R,whl([iff([P]),F]),Pr],
   ['Zwei Gänge mit Batterien, dazwischen eine Ecke.','Erster Gang: „Solange“ mit „Wenn“. Dann drehen, den Gang hinunter, wieder drehen.','Solange [Wenn Batterie: nehmen, vorwärts], rechts, Solange [vorwärts], rechts, Solange [Wenn Batterie: nehmen, vorwärts], Lampe einschalten.']),
+ FX('p1',5,'Im Ablaufplan arbeiten','Jetzt arbeitest du direkt im Ablaufplan! Tippe auf eine gelbe Form und wähle aus, was hinein gehört.',
+  ['##########','#S.B.B..L#','##########'],'pap',range(1,9),[{t:'whl',c:'frei',body:[Gc('iff',[Gp()]),F]},Pr],[whl([iff([P]),F]),Pr],
+  ['Schau dir die Raute mit dem ❓ an. Sie stellt eine Ja-Nein-Frage. Was soll ich vor dem Nehmen prüfen?','Bei „Ja“ geht der Pfeil in das Rechteck mit dem ❓. Was tue ich, wenn hier eine Batterie liegt?','Die Raute fragt: „Batterie hier?“. Das Rechteck heißt „Batterie nehmen“.'],'papw'),
  FX('g1',5,'Eine Lücke','Schau in den Code! Da fehlt ein Befehl. Tippe auf die gelbe Lücke und such das Richtige aus.',
   ['#######','#S...L#','#######'],'gap',range(1,9),[F,F,F,F,Gp()],[F,F,F,F,Pr],
   ['Viermal vorwärts, dann stehe ich auf dem Lampenfeld.','Was muss ich dort tun, damit die Lampe leuchtet?','Wähle „Lampe einschalten“.'],'gap'),
@@ -388,6 +393,7 @@ var LESSONS={
  rep:{en:'repeat = wiederholen · so ein Block heißt loop (Schleife)',title:'Wiederhole',pose:'think',text:'Wenn sich etwas wiederholt, nimm „Wiederhole“. Die Zahl sagt, wie oft. Alles im Block mache ich so oft.',map:['######','#S..L#','######'],dir:1,prog:[rep(3,[F]),Pr]},
  while:{en:'while = solange · eine while-loop wiederholt, solange etwas stimmt',title:'Solange',pose:'idea',text:'„Solange der Weg frei ist“ wiederholt, bis ich vor einer Wand stehe. Ich muss gar nicht zählen!',map:['########','#S....L#','########'],dir:1,prog:[whl([F]),Pr]},
  if:{en:'if = wenn · die Prüfung heißt condition (Bedingung)',title:'Wenn',pose:'think',text:'„Wenn“ prüft etwas. Nur wenn es stimmt, mache ich das im Block. Hier: Nur wenn eine Batterie liegt, nehme ich sie.',map:['########','#S..B.L#','########'],dir:1,prog:[whl([iff([P]),F]),Pr]},
+ papw:{en:'flowchart = Ablaufplan · process = Befehl · decision = Verzweigung',title:'Im Ablaufplan arbeiten',pose:'clip',text:'Jetzt baust du direkt im Ablaufplan. Die gelben Formen sind noch leer. Tippe darauf und wähle aus. Ein Rechteck ist ein Befehl, eine Raute ist eine Frage mit Ja oder Nein.',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]},
  gap:{en:'gap = Lücke · option = Auswahl',title:'Lücken im Code',pose:'idea',text:'Jetzt lesen wir Code! Manchmal fehlt ein Stück. Tippe auf die gelbe Lücke und such das richtige Stück aus. Hier fehlt zum Beispiel die Zahl: Wie oft muss ich gehen?',map:['######','#S..L#','######'],dir:1,prog:[rep(3,[F]),Pr]},
  bug:{en:'bug = Fehler im Programm · debugging = Fehler suchen und beheben',title:'Der Bug',pose:'think',text:'Ein Fehler im Programm heißt Bug, das ist englisch für Käfer. Starte das Programm und schau, wo ich stolpere. Die Zeile leuchtet rot. Der Fehler steckt dort oder kurz davor. Tippe auf die Stelle und ändere sie.',map:['#####','#S.L#','#####'],dir:1,prog:[F,F,Pr]}
 };
@@ -534,7 +540,8 @@ function markAll(list){list.forEach(function(n){n.ed=!BLOCKS[n.t].cont?'cmd':n.t
 function openLevel(i){
   cur=i;view='blk';prog=[];active=null;hist=[];busy=false;fails=0;hintN=0;selChip=null;
   var fx=LEVELS[i].fix;document.body.classList.toggle('fixmode',!!fx);$('go').textContent=fx?'▶ Testen':'▶ Start';
-  if(fx){prog=JSON.parse(JSON.stringify(fx.pre));assignIds(prog,'f');if(fx.all)markAll(prog);view='code'}
+  if(fx){prog=JSON.parse(JSON.stringify(fx.pre));assignIds(prog,'f');if(fx.all)markAll(prog);view=fx.kind==='pap'?'pap':'code'}
+  document.body.classList.toggle('fixpap',!!fx&&fx.kind==='pap');
   $('home').style.display='none';$('lvl').classList.add('on');document.querySelector('main').classList.add('wide');
   var lv=LEVELS[i];$('lTitle').textContent='Level '+(i+1)+' · '+lv.title;
   say('lTxt','lImg',lv.intro,'clip');$('msg').textContent='';
@@ -667,9 +674,7 @@ function add(k){
   renderProg();
   var pr=document.querySelector('.prog');pr.scrollTop=pr.scrollHeight;
 }
-var slow=true;try{slow=localStorage.getItem('tl-code-slow')!=='0'}catch(e){}
-function spdTxt(){$('spd').textContent=slow?'🐢 Langsam':'🐇 Schnell'}
-$('spd').onclick=function(){if(busy)return;slow=!slow;try{localStorage.setItem('tl-code-slow',slow?'1':'0')}catch(e){}spdTxt();SFX.ui()};spdTxt();
+var TEMPO=.5;
 function clearPap(){document.querySelectorAll('#pap .run,#pap .hit,#pap .bad').forEach(function(e){e.classList.remove('run');e.classList.remove('hit')})}
 var view='blk';try{var vv=localStorage.getItem('tl-code-view');if(vv==='pap'||vv==='code')view=vv}catch(e){}
 var PL={gap:'❓ Lücke',fwd:'vorwärts gehen',left:'links drehen',right:'rechts drehen',pick:'Batterie nehmen',press:'Lampe einschalten'};
@@ -679,17 +684,18 @@ function pext(list){var l=90,r=90;list.forEach(function(n){if(BLOCKS[n.t].cont){
 function papSVG(){
   var o=[];var G=26;
   function ar(x,y1,y2){o.push('<path class="pl" d="M'+x+' '+y1+'L'+x+' '+y2+'" marker-end="url(#pa)"/>')}
-  function leaf(txt,x,y,w,fill,id,extra){o.push('<g class="pn"'+(id?' id="p'+id+'"':'')+'><rect class="sh" x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="38" rx="3" fill="'+fill+'"'+(extra||'')+'/><text x="'+x+'" y="'+(y+19)+'">'+txt+'</text></g>')}
+  function pc(n){var fx=n&&LEVELS[cur].fix&&n.ed;return ' class="pn'+(fx?' ed':'')+(fx&&selChip===n.id?' sel':'')+'"'+(fx?' data-id="'+n.id+'"':'')}
+  function leaf(txt,x,y,w,fill,id,extra,nd){o.push('<g'+pc(nd)+(id?' id="p'+id+'"':'')+'><rect class="sh" x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="38" rx="3" fill="'+fill+'"'+(extra||'')+'/><text x="'+x+'" y="'+(y+19)+'">'+txt+'</text></g>')}
   function term(txt,x,y,id){o.push('<g class="pn" id="'+id+'"><rect class="sh" x="'+(x-60)+'" y="'+y+'" width="120" height="36" rx="18" fill="#E7E9EE"/><text x="'+x+'" y="'+(y+18)+'">'+txt+'</text></g>')}
   function list(L,x,y){
     if(!L.length){o.push('<g class="pn"><rect class="sh" x="'+(x-80)+'" y="'+y+'" width="160" height="34" rx="3" fill="#fff" stroke-dasharray="6 5"/><text x="'+x+'" y="'+(y+17)+'" style="font-weight:600;fill:#888">(noch leer)</text></g>');return y+34}
     var cur=y;
     L.forEach(function(n,i){
       if(i>0){ar(x,cur,cur+G);cur+=G}
-      if(!BLOCKS[n.t].cont){leaf(PL[n.t],x,cur,180,PF[n.t],n.id);cur+=38;return}
+      if(!BLOCKS[n.t].cont){leaf(PL[n.t],x,cur,180,PF[n.t],n.id,'',n);cur+=38;return}
       var b=n.body.length?pext(n.body):{l:80,r:80},bl=Math.max(100,b.l),br=Math.max(100,b.r),loop=n.t!=='iff';
-      var fill=loop?'#FFD9A8':'#E3D3FF',t=dq(n);
-      o.push('<g class="pn" id="p'+n.id+'"><polygon class="sh" fill="'+fill+'" points="'+x+','+cur+' '+(x+100)+','+(cur+38)+' '+x+','+(cur+76)+' '+(x-100)+','+(cur+38)+'"/><text x="'+x+'" y="'+(cur+38)+'">'+t[0]+'</text></g>');
+      var fill=(n.c==null&&n.t!=='rep')||(n.t==='rep'&&n.n==null)?'#FFF3B0':loop?'#FFD9A8':'#E3D3FF',t=dq(n);
+      o.push('<g'+pc(n)+' id="p'+n.id+'"><polygon class="sh" fill="'+fill+'" points="'+x+','+cur+' '+(x+100)+','+(cur+38)+' '+x+','+(cur+76)+' '+(x-100)+','+(cur+38)+'"/><text x="'+x+'" y="'+(cur+38)+'">'+t[0]+'</text></g>');
       o.push('<text class="plt" id="pJ'+n.id+'" x="'+(x+8)+'" y="'+(cur+76+16)+'">Ja</text><text class="plt" id="pN'+n.id+'" x="'+(x+104)+'" y="'+(cur+30)+'">Nein</text>');
       ar(x,cur+76,cur+76+G);
       var yb=list(n.body,x,cur+76+G),rx=x+br+24,ey=loop?yb+22+34:yb+30;
@@ -745,16 +751,18 @@ function codeHTML(){
 function chooserHTML(){
   var lv=LEVELS[cur];if(!lv.fix)return '';
   var n=selChip&&find(prog,selChip);
-  if(!n)return '<div class="chs"><p class="chh">👆 Tippe im Code auf '+(lv.fix.kind==='gap'?'eine <b>gelbe Lücke</b>':'eine <b>gestrichelte Stelle</b>')+', um sie zu ändern.</p></div>';
+  if(!n)return '<div class="chs"><p class="chh">👆 Tippe im Code auf '+(lv.fix.kind==='pap'?'eine <b>gelbe Form</b> im Plan':lv.fix.kind==='gap'?'eine <b>gelbe Lücke</b>':'eine <b>gestrichelte Stelle</b>')+', um sie zu ändern.</p></div>';
   var o=[];
   if(n.ed==='cmd')lv.fix.cmds.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+BLOCKS[k].t+en(k)+'</button>')});
   else if(n.ed==='n')lv.fix.ns.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+k+'</button>')});
-  else CKEYS.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+(k==='frei'?'wegFrei()':'batterieHier()')+' <small class="en">'+CONDEN[k]+'</small></button>')});
+  else CKEYS.forEach(function(k){o.push('<button class="opt" data-v="'+k+'">'+(lv.fix.kind==='pap'?(k==='frei'?'Weg frei ?':'Batterie hier ?'):(k==='frei'?'wegFrei()':'batterieHier()'))+' <small class="en">'+CONDEN[k]+'</small></button>')});
   return '<div class="chs"><p class="chh">Wähle das Richtige:</p>'+o.join('')+'</div>';
 }
 $('pap').addEventListener('click',function(e){
   if(busy)return;var g=e.target.closest('.gp');
   if(g){selChip=selChip===g.dataset.id?null:g.dataset.id;SFX.ui();renderProg();return}
+  var pn=e.target.closest('.pn.ed');
+  if(pn){selChip=selChip===pn.dataset.id?null:pn.dataset.id;SFX.ui();renderProg();return}
   var o=e.target.closest('.opt');
   if(o&&selChip){var n=find(prog,selChip);if(!n)return;var v=o.dataset.v;
     if(n.ed==='cmd')n.t=v;else if(n.ed==='n')n.n=+v;else n.c=v;
@@ -772,7 +780,7 @@ function renderProg(){
   if(an)$('out').textContent='✔ '+({rep:'Wiederhole',whl:'Solange',iff:'Wenn'}[an.t])+'-Block abschließen – im Programm weiter';
   [['vBlk','blk'],['vPap','pap'],['vCode','code']].forEach(function(p){$(p[0]).classList.toggle('on',view===p[1]);$(p[0]).setAttribute('aria-selected',String(view===p[1]))});
   $('pap').hidden=view==='blk';$('root').style.display=view==='blk'?'none':'none';$('root').style.display=view==='blk'?'':'none';
-  if(view!=='blk'){$('out').style.display='none';$('pap').innerHTML=view==='pap'?papSVG()+legend():chooserHTML()+codeHTML()+codeLegend();$('cnt').textContent=prog.length?'('+size(prog)+' Bausteine)':'';return}
+  if(view!=='blk'){$('out').style.display='none';$('pap').innerHTML=view==='pap'?chooserHTML()+papSVG()+legend():chooserHTML()+codeHTML()+codeLegend();$('cnt').textContent=prog.length?'('+size(prog)+' Bausteine)':'';return}
   var root=$('root');root.innerHTML='';root.className='root'+(active?'':' act');
   root.onclick=function(e){if(e.target===root){active=null;renderProg()}};
   if(!prog.length){root.innerHTML='<div class="empty">Tippe unten auf Bausteine, um dein Programm zu legen.</div>'}
@@ -827,7 +835,7 @@ $('go').onclick=async function(){
   if(LEVELS[cur].fix&&hasGap(prog)){SFX.nothing();say('lTxt','lImg','Da fehlt noch etwas! Tippe auf die gelben Lücken und wähle aus.','think');$('msg').textContent='Fülle erst alle gelben Lücken.';return}
   ac();active=null;if(view==='blk')setView('pap');else renderProg();
   resetStage();clearPap();busy=true;var my=++runId;$('go').disabled=true;
-  var lv=LEVELS[cur],r=run(lv,prog),last=null,prevCarry=0,F=reduced?0.4:(slow?1:0.45);
+  var lv=LEVELS[cur],r=run(lv,prog),last=null,prevCarry=0,F=reduced?0.3:TEMPO;
   function pe(id,on){var cq=$('c'+id);if(cq)cq.classList[on?'add':'remove']('run');var q=$('p'+id);if(q)q.classList[on?'add':'remove']('run');var w=$('e'+id);if(w)w.classList[on?'add':'remove']('run')}
   var pp=$('pap').closest('.prog');
   function focusP(id){var q=$('p'+id)||$('c'+id);if(!q||!pp)return;var a=q.getBoundingClientRect(),b=pp.getBoundingClientRect();if(a.top<b.top+20||a.bottom>b.bottom-20)pp.scrollTop+=a.top-b.top-b.height/3}
